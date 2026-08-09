@@ -31,6 +31,7 @@ docs/blackhole-mockup.html
 | `docs/02-ASSET-HANDOFF-PROMPTS.md` | Spesifikasi aset yang digambar Kreko |
 | `docs/Assets/` | Aset jadi dari Kreko (saat ini: latar nebula) |
 | `docs/ref-frames/` | Cuplikan frame game referensi |
+| `docs/reference/` | Implementasi klaim banner dari project lama, untuk di-port |
 
 ## Status
 

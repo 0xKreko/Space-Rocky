@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What is Seismic? — A beginner's guide to the encrypted blockchain</title>
+<meta name="description" content="Seismic explained for crypto newbies: what it is, how its encryption works, who's backing it, and the team — in plain English." />
+<meta property="og:title" content="What is Seismic? — A beginner's guide" />
+<meta property="og:description" content="The encrypted, EVM-compatible blockchain, explained simply." />
+<meta property="og:image" content="assets/img/stone-render.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="/assets/img/kreko-favicon.png?v=3" />
+<link rel="shortcut icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/assets/img/kreko-apple-touch.png?v=3" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&family=JetBrains+Mono:wght@500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --bg:#070405; --bg1:#0c0709; --bg2:#140d11;
+    --plum:#825A6D; --plum-l:#9e8b92; --plum-d:#5a3d49;
+    --text:#ECECEC; --dim:#A4A3A1;
+    --line:rgba(236,236,236,.10);
+    --card:rgba(130,90,109,.06); --card-b:rgba(158,139,146,.18);
+    --ui:'Inter',system-ui,sans-serif; --serif:'Spectral',Georgia,serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --max:1080px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg); color:var(--text); font-family:var(--ui); line-height:1.65; -webkit-font-smoothing:antialiased; overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:radial-gradient(60% 55% at 15% 8%, rgba(130,90,109,.26), transparent 60%),
+      radial-gradient(55% 50% at 88% 70%, rgba(90,61,73,.28), transparent 55%), var(--bg)}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;opacity:.05;pointer-events:none;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 26px}
+  .accent{color:var(--plum-l)}
+  .kicker{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--plum-l);font-weight:600}
+
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(7,4,5,.6);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  nav img{height:28px;display:block}
+  .nav-links{display:flex;gap:26px;font-size:14.5px;color:var(--dim)}
+  .nav-links a:hover{color:var(--text)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-gem{height:38px;width:auto;display:block;filter:drop-shadow(0 0 9px rgba(130,90,109,.45))}
+  .brand-name{font-family:var(--serif);font-size:21px;font-weight:600;color:var(--text);letter-spacing:.3px}
+  .nav-cta{display:flex;align-items:center;gap:10px}
+  @media(max-width:520px){.nav-cta a[href^="https"]{display:none}}
+  @media(max-width:520px){.nav-cta a.kx-btn{display:inline-flex;padding:9px;gap:0}.kx-label{display:none}}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:14.5px;
+    border:1px solid var(--card-b);background:var(--card);color:var(--text);transition:.2s;cursor:pointer}
+  .btn:hover{border-color:var(--plum);background:rgba(130,90,109,.14)}
+  .btn.primary{background:linear-gradient(160deg,var(--plum),var(--plum-d));border-color:transparent}
+  /* Kreko maker's-mark — Follow @0xKreko on X (Kreko crimson design system) */
+  .kx-btn{position:relative;display:inline-flex;align-items:center;gap:8px;
+    font-family:'DM Sans',var(--ui);font-size:13px;font-weight:400;letter-spacing:.04em;
+    text-decoration:none;color:#F0EBE8;padding:10px 20px;border-radius:999px;overflow:hidden;isolation:isolate;
+    background:linear-gradient(180deg,#A22828 0%,#7A1C1C 100%);border:.5px solid #C0302A;
+    box-shadow:0 0 0 0 rgba(192,48,42,.55),0 0 24px 3px rgba(139,32,32,.45),inset 0 1px 0 rgba(200,192,216,.18);
+    animation:kxPulse 2.6s ease-in-out infinite;
+    transition:transform .22s cubic-bezier(.2,.7,.2,1),background-color .2s ease}
+  .kx-btn svg{width:15px;height:15px;fill:currentColor;display:block}
+  .kx-btn::after{content:"";position:absolute;inset:0;z-index:-1;transform:translateX(-130%);
+    background:linear-gradient(105deg,transparent 35%,rgba(200,192,216,.35),transparent 65%);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .kx-btn:hover{transform:translateY(-1px) scale(1.02);background:linear-gradient(180deg,#C0302A 0%,#8B2020 100%)}
+  .kx-btn:hover::after{transform:translateX(130%)}
+  @keyframes kxPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,48,42,.5),0 0 22px 3px rgba(139,32,32,.4),inset 0 1px 0 rgba(200,192,216,.18)}
+    70%{box-shadow:0 0 0 9px rgba(192,48,42,0),0 0 30px 5px rgba(139,32,32,.5),inset 0 1px 0 rgba(200,192,216,.18)}}
+  @media (prefers-reduced-motion: reduce){.kx-btn{animation:none}.kx-btn::after{transition:none}}
+  @media(max-width:760px){.nav-links{display:none}}
+
+  /* hero */
+  header{padding:48px 0 30px}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(40px,6.4vw,76px);line-height:1.04;letter-spacing:-1.5px;margin:18px 0 0}
+  .hero .lede{margin-top:18px;font-size:clamp(17px,2.2vw,20px);color:var(--dim);max-width:520px}
+  .hero .cta-row{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+
+  /* ── vector gem hero (crisp SVG + cursor light) ── */
+  .stage{position:relative;width:100%;height:440px;display:grid;place-items:center;cursor:crosshair;perspective:1000px}
+  .gem-rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .gem-ring{position:absolute;border:1px solid rgba(158,139,146,.12);border-radius:50%}
+  .gem-ring.r1{width:230px;height:230px}
+  .gem-ring.r2{width:300px;height:300px;border-color:rgba(158,139,146,.07)}
+  .gem-ring.r3{width:372px;height:372px;border-color:rgba(158,139,146,.04)}
+  .gem-ring.r1::before{content:'';position:absolute;top:-3px;left:50%;width:6px;height:6px;border-radius:50%;
+    background:var(--plum-l);box-shadow:0 0 10px var(--plum),0 0 22px rgba(130,90,109,.5);transform:translateX(-50%)}
+  .gem-ring.r2::before{content:'';position:absolute;bottom:-2px;right:30%;width:4px;height:4px;border-radius:50%;
+    background:#e0bcd4;box-shadow:0 0 8px var(--plum-l)}
+  @keyframes ringRotate{to{transform:rotate(360deg)}}
+  @keyframes ringRotateR{to{transform:rotate(-360deg)}}
+  .amb1{animation:ringRotate 22s linear infinite}
+  .amb2{animation:ringRotateR 35s linear infinite}
+  .amb3{animation:ringRotate 50s linear infinite}
+  /* tilt layer (JS perspective) wraps the float layer so the two transforms don't collide */
+  .gem-tilt{position:relative;transform-style:preserve-3d;will-change:transform;transition:transform .14s ease-out}
+  @keyframes gemFloat{0%,100%{transform:translateY(0) rotate(-.7deg)}50%{transform:translateY(-14px) rotate(.7deg)}}
+  .gem-wrap{position:relative;animation:gemFloat 6s ease-in-out infinite;
+    filter:drop-shadow(0 0 22px rgba(130,90,109,.6)) drop-shadow(0 0 55px rgba(130,90,109,.26)) drop-shadow(0 0 110px rgba(130,90,109,.12))}
+  .gem-svg{display:block;width:clamp(180px,24vw,236px);height:auto;overflow:visible}
+  .gem-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .18s ease}
+  .hint{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);opacity:.55}
+  @media(max-width:860px){.hero{grid-template-columns:1fr;text-align:center}.hero .lede{margin-inline:auto}.hero .cta-row{justify-content:center}.stage{height:340px;order:-1}}
+
+  /* sections */
+  section{padding:74px 0;border-top:1px solid var(--line)}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(28px,4.4vw,46px);letter-spacing:-.8px;margin:12px 0 0}
+  .lead{color:var(--dim);font-size:18px;margin-top:16px;max-width:680px}
+  .prose{color:var(--dim);font-size:17px;margin-top:16px;max-width:680px}
+  .prose strong{color:var(--text);font-weight:600}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+  @media(max-width:760px){.grid3,.grid2{grid-template-columns:1fr}}
+  .card{border:1px solid var(--card-b);background:var(--card);border-radius:16px;padding:24px 22px}
+  .card h3{font-family:var(--serif);font-weight:600;font-size:22px;margin:0 0 8px}
+  .card p{color:var(--dim);font-size:15.5px}
+  .card .ic{font-size:24px;color:var(--plum-l);margin-bottom:12px;display:block}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+  @media(max-width:680px){.compare{grid-template-columns:1fr}}
+  .compare .col{border:1px solid var(--card-b);border-radius:16px;padding:24px;background:var(--card)}
+  .compare .tag{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+  .compare .glass .tag{color:#c98a8a}.compare .sealed .tag{color:var(--plum-l)}
+  .compare ul{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .compare li{font-size:15px;color:var(--dim);display:flex;gap:10px;align-items:flex-start}
+  .compare li i{color:var(--plum-l);font-size:18px;margin-top:1px}
+
+  .feature{display:grid;grid-template-columns:1fr 1fr;gap:46px;align-items:center;margin-top:48px}
+  .feature.rev .ftext{order:2}
+  .feature .num{font-family:var(--serif);font-size:18px;color:var(--plum-l);letter-spacing:2px}
+  .feature h3{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3vw,32px);margin:8px 0 12px}
+  .feature p{color:var(--dim);font-size:16.5px}
+  .plain{margin-top:14px;border-left:2px solid var(--plum);padding:8px 0 8px 14px;color:var(--text);font-size:15.5px;background:linear-gradient(90deg,rgba(130,90,109,.08),transparent)}
+  .plain b{color:var(--plum-l);font-weight:600;text-transform:uppercase;font-size:12px;letter-spacing:2px;display:block;margin-bottom:2px}
+  .videoframe{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--card-b);box-shadow:0 40px 100px -50px rgba(130,90,109,.6);background:var(--bg1)}
+  .videoframe video{display:block;width:100%;height:auto}
+  @media(max-width:820px){.feature{grid-template-columns:1fr;gap:22px}.feature.rev .ftext{order:0}}
+
+  .tech{margin-top:32px;display:flex;flex-direction:column;gap:0}
+  .trow{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:20px 0;border-top:1px solid var(--line)}
+  .trow:first-child{border-top:none}
+  .trow .k{font-family:var(--mono);font-size:15px;color:var(--plum-l)}
+  .trow .d{color:var(--dim);font-size:16px}
+  .trow .d b{color:var(--text);font-weight:600}
+  @media(max-width:680px){.trow{grid-template-columns:1fr;gap:6px}}
+  pre{margin-top:26px;background:#0a0608;border:1px solid var(--card-b);border-radius:14px;padding:20px 22px;overflow:auto;
+    font-family:var(--mono);font-size:14px;line-height:1.7;color:var(--text)}
+  pre .c{color:#6b6168}
+  pre .s{color:var(--plum-l)}
+
+  .timeline{margin-top:30px;display:flex;flex-direction:column;gap:0}
+  .tl{display:grid;grid-template-columns:130px 1fr;gap:22px;padding:20px 0;border-top:1px solid var(--line)}
+  .tl .when{font-family:var(--serif);font-size:18px;color:var(--plum-l)}
+  .tl .amt{font-family:var(--serif);font-size:26px;font-weight:600}
+  .tl .who{color:var(--dim);font-size:15px;margin-top:4px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+  .chip{font-size:13px;color:var(--plum-l);border:1px solid var(--card-b);background:var(--card);padding:6px 13px;border-radius:999px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+  .stat{border:1px solid var(--card-b);background:var(--card);border-radius:14px;padding:24px;text-align:center}
+  .stat .big{font-family:var(--serif);font-size:clamp(30px,4vw,44px);font-weight:600}
+  .stat .lbl{color:var(--dim);font-size:14px;margin-top:4px}
+  @media(max-width:680px){.stats{grid-template-columns:1fr}}
+
+  .person{display:flex;gap:16px;align-items:flex-start}
+  .person .av{position:relative;overflow:hidden;width:48px;height:48px;border-radius:50%;flex:none;background:linear-gradient(160deg,var(--plum),var(--plum-d));
+    display:grid;place-items:center;font-weight:600;color:#fff;font-size:16px}
+  .person .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .person h3{font-size:18px;margin:0}
+  .person .role{color:var(--plum-l);font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  .person p{color:var(--dim);font-size:15px;margin-top:6px}
+
+  details{border:1px solid var(--card-b);border-radius:12px;background:var(--card);margin-top:12px;padding:0 18px}
+  summary{cursor:pointer;padding:16px 0;font-weight:600;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--plum-l);font-size:20px}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--dim);font-size:15.5px;padding:0 0 18px}
+
+  .credit{border:1px solid var(--card-b);border-radius:22px;background:linear-gradient(160deg,rgba(130,90,109,.14),rgba(20,13,17,.5));
+    padding:48px 32px;text-align:center;box-shadow:0 50px 120px -60px rgba(130,90,109,.6)}
+  .credit h2{margin:0}
+  .credit p{color:var(--dim);max-width:520px;margin:14px auto 24px}
+
+  footer{padding:40px 0;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+  footer a{color:var(--plum-l)}
+  .disclaimer{font-size:12px;color:#6b6168;max-width:680px;margin:16px auto 0;text-align:center}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}.reveal{opacity:1;transform:none}.gem-wrap{animation:none}.amb1,.amb2,.amb3{animation:none}.gem-tilt{transition:none}}
+
+  /* ───────────────────────── Seismic 101 — Certify ───────────────────────── */
+  @property --cang{syntax:'<angle>';initial-value:0deg;inherits:false}
+  .certify-stage{position:relative}
+  /* calm, slightly-lit backdrop: one soft static bloom (no drifting blobs) */
+  .cf-aurora{position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(55% 55% at 50% 44%,rgba(130,90,109,.16),rgba(90,61,73,.06) 50%,transparent 72%)}
+  .certify-card{position:relative;z-index:1;border:1px solid var(--card-b);border-radius:22px;
+    background:linear-gradient(160deg,rgba(130,90,109,.14),rgba(20,13,17,.5));
+    padding:46px 32px;text-align:center;
+    box-shadow:0 40px 90px -55px rgba(0,0,0,.7),0 0 50px -22px rgba(130,90,109,.42)}
+  .cf-spot{position:absolute;inset:0;border-radius:22px;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(260px 260px at var(--mx,50%) var(--my,40%),rgba(255,225,240,.14),transparent 60%)}
+  .certify-card:hover .cf-spot{opacity:1}
+  .certify-card h2{margin:8px 0 0}
+  .certify-card p{color:var(--dim);max-width:560px;margin:14px auto 0}
+  .certify-meta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .certify-meta .chip{font-size:12.5px}
+  .certify-card .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  /* Take the exam — lift + glow + gold fill-wipe on hover (Option 1 + 5) */
+  .big-cta{position:relative;overflow:hidden;isolation:isolate;font-size:17px;padding:16px 42px;
+    transition:transform .22s ease,box-shadow .22s ease,color .25s ease}
+  .big-cta::after{content:"";position:absolute;inset:0;z-index:-1;transform:scaleX(0);transform-origin:left;
+    background:linear-gradient(180deg,#e9c46a,#b9892f);transition:transform .32s ease}
+  .big-cta:hover{transform:translateY(-3px);color:#2a1c08;
+    box-shadow:0 18px 38px -10px rgba(233,196,106,.6),0 0 26px -8px rgba(233,196,106,.45)}
+  .big-cta:hover::after{transform:scaleX(1)}
+  .big-cta:active{transform:translateY(-1px)}
+  .big-cta:focus-visible{outline:2px solid #E9C46A;outline-offset:3px}
+  @media (prefers-reduced-motion: reduce){.big-cta:hover{transform:none}.big-cta::after{transition:none}.cf-spot{display:none}}
+
+  /* Full-screen overlay (quiz + claim share one shell) */
+  #cert-overlay{position:fixed;inset:0;z-index:200;display:none;
+    background:rgba(7,4,5,.94);backdrop-filter:blur(10px);
+    overflow-y:auto;padding:40px 20px}
+  #cert-overlay.open{display:block;animation:certFade .35s ease}
+  @keyframes certFade{from{opacity:0}to{opacity:1}}
+  .cert-shell{max-width:760px;margin:0 auto;position:relative}
+  .cert-close{position:fixed;top:18px;right:18px;width:40px;height:40px;border-radius:10px;
+    border:1px solid var(--card-b);background:rgba(255,255,255,.04);color:var(--dim);
+    font-size:18px;cursor:pointer;display:grid;place-items:center;z-index:5;transition:.2s}
+  .cert-close:hover{background:rgba(255,255,255,.09);color:var(--text)}
+  .cert-screen{display:none}
+  .cert-screen.active{display:block;animation:certFade .3s ease}
+  .cert-screen .kicker{display:block;text-align:center}
+  .cert-screen h3.scr-title{font-family:var(--serif);font-weight:600;text-align:center;
+    font-size:clamp(26px,4.4vw,40px);letter-spacing:-.6px;margin:10px 0 6px}
+  .cert-screen .scr-sub{color:var(--dim);text-align:center;max-width:520px;margin:0 auto 22px;font-size:16px}
+
+  /* Quiz */
+  .quiz-progress{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:24px;color:var(--dim);font-size:13px;letter-spacing:1px}
+  .quiz-bar{flex:1;max-width:280px;height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .quiz-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--plum),var(--plum-l));width:0;transition:width .35s ease}
+  .qcard{border:1px solid var(--card-b);background:var(--card);border-radius:16px;padding:26px 24px;margin-bottom:18px}
+  .qcard .qnum{font-family:var(--mono);font-size:12px;color:var(--plum-l);letter-spacing:2px}
+  .qcard .qtext{font-family:var(--serif);font-size:clamp(19px,2.6vw,23px);font-weight:600;margin:8px 0 18px;line-height:1.35}
+  .qopts{display:flex;flex-direction:column;gap:10px}
+  .qopt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--card-b);border-radius:12px;
+    padding:13px 16px;cursor:pointer;transition:.18s;background:rgba(255,255,255,.015);font-size:15.5px;color:var(--text)}
+  .qopt:hover{border-color:var(--plum);background:rgba(130,90,109,.10)}
+  .qopt input{position:absolute;opacity:0;width:0;height:0}
+  .qopt .dot{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--plum-l);margin-top:1px;
+    display:grid;place-items:center;transition:.18s}
+  .qopt .dot::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--plum-l);transform:scale(0);transition:transform .18s}
+  .qopt.sel{border-color:var(--plum);background:rgba(130,90,109,.16)}
+  .qopt.sel .dot::after{transform:scale(1)}
+  /* review state (results screen) */
+  .qopt.correct{border-color:#56b873;background:rgba(86,184,115,.14)}
+  .qopt.wrong{border-color:#c9605f;background:rgba(201,96,95,.14)}
+  .qwhy{margin-top:12px;font-size:14px;color:var(--dim);border-left:2px solid var(--plum);padding:4px 0 4px 12px}
+  .qwhy b{color:var(--plum-l);text-transform:uppercase;font-size:11px;letter-spacing:1.5px;display:block}
+  .quiz-actions{display:flex;justify-content:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+  .quiz-error{color:#e7a3a3;text-align:center;font-size:14px;margin-bottom:14px;min-height:18px}
+
+  /* Result hero */
+  .result-score{font-family:var(--serif);font-size:clamp(46px,9vw,76px);font-weight:600;text-align:center;line-height:1}
+  .result-score small{font-size:.42em;color:var(--dim)}
+  .result-tag{text-align:center;font-size:14px;letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+  .result-tag.pass{color:#7fd49a}.result-tag.fail{color:#e08f8e}
+
+  /* Discord button (from Kreko card) */
+  .discord-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;max-width:420px;margin:0 auto;
+    padding:15px 28px;border-radius:14px;background:rgba(88,101,242,.16);border:1px solid rgba(88,101,242,.4);
+    cursor:pointer;font-family:var(--ui);font-size:15px;font-weight:600;color:#b9c0ff;transition:.22s}
+  .discord-btn:hover{background:rgba(88,101,242,.26);border-color:rgba(88,101,242,.65);box-shadow:0 0 32px rgba(88,101,242,.22)}
+  .discord-btn svg{width:21px;height:21px;flex:none}
+  .connect-note{font-size:12px;color:#6b6168;text-align:center;margin-top:12px}
+  .checking{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--dim);font-size:15px;padding:30px 0}
+  .spinner{width:18px;height:18px;border:2px solid rgba(158,139,146,.25);border-top-color:var(--plum-l);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .cert-link{display:inline-block;margin-top:16px;font-size:13px;color:var(--dim);cursor:pointer;border-bottom:1px dotted var(--dim)}
+  .cert-link:hover{color:var(--text)}
+
+  /* ── The certificate: image + % overlay fields ── */
+  /* transparent silhouette — golden rim aura (breathing) + shape shadow */
+  .cert-wrap{position:relative;width:100%;max-width:880px;margin:6px auto 0;
+    container-type:inline-size;line-height:0;
+    animation:certAura 4.5s ease-in-out infinite}
+  @keyframes certAura{
+    0%,100%{filter:drop-shadow(0 0 9px rgba(233,196,106,.42)) drop-shadow(0 0 22px rgba(233,196,106,.26)) drop-shadow(0 22px 34px rgba(0,0,0,.6))}
+    50%{filter:drop-shadow(0 0 14px rgba(233,196,106,.62)) drop-shadow(0 0 34px rgba(233,196,106,.40)) drop-shadow(0 22px 34px rgba(0,0,0,.6))}}
+  .cert-img{display:block;width:100%;height:auto;position:relative;z-index:1}
+  /* golden shimmer sweep, masked to the cert silhouette */
+  .cert-sweep{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;
+    -webkit-mask:url(assets/img/cert-frame-noborder.png) center/100% 100% no-repeat;
+            mask:url(assets/img/cert-frame-noborder.png) center/100% 100% no-repeat;
+    background:linear-gradient(105deg,transparent 40%,rgba(255,228,150,.70) 50%,rgba(255,248,220,.85) 52%,transparent 62%);
+    background-size:260% 100%;animation:certSweep 4s ease-in-out infinite}
+  @keyframes certSweep{0%{background-position:150% 0}55%,100%{background-position:-50% 0}}
+  .cert-wrap.capturing{animation:none;filter:none}
+  .cert-wrap.capturing .cert-sweep{display:none}
+  @media (prefers-reduced-motion: reduce){.cert-wrap{animation:none}.cert-sweep{display:none}}
+  .cert-field{position:absolute;z-index:3;transform:translate(-50%,-50%);text-align:center;
+    color:#1a1208;line-height:1.05;white-space:nowrap;
+    font-family:'EB Garamond',Georgia,serif;font-weight:500;pointer-events:none}
+  .cert-recipient{font-style:italic;font-weight:600}
+  .cert-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:24px 0 8px}
+  .cert-credit{text-align:center;font-size:12px;color:#6b6168;margin-top:6px}
+  .cert-credit a{color:var(--plum-l)}
+  @media(max-width:760px){.certify-card{padding:34px 20px}#cert-overlay{padding:30px 14px}.qcard{padding:20px 16px}}
+
+  #cert-toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(14px);
+    background:var(--bg2);border:1px solid var(--card-b);border-radius:10px;padding:10px 20px;
+    font-size:13px;color:var(--text);opacity:0;pointer-events:none;transition:.3s;z-index:300}
+  #cert-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#top" class="brand" aria-label="Seismic">
+      <img class="brand-gem" src="assets/img/seismic-logo-transparent.png" alt="" aria-hidden="true" />
+      <span class="brand-name">Seismic</span>
+    </a>
+    <div class="nav-links">
+      <a href="#what">What</a>
+      <a href="#how">How</a>
+      <a href="#tech">Tech</a>
+      <a href="#backers">Backers</a>
+      <a href="#team">Team</a>
+      <a href="#glossary">Glossary</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn primary" href="#certify">Get certified</a>
+      <a class="btn" href="https://docs.seismic.systems" target="_blank" rel="noopener">Read the docs</a>
+      <a class="kx-btn" href="https://x.com/0xKreko" target="_blank" rel="noopener" aria-label="Follow @0xKreko on X">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span class="kx-label">Follow @0xKreko</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="wrap hero">
+    <div>
+      <span class="kicker">Crypto, explained simply</span>
+      <h1>Meet <span class="accent">Seismic</span> — the chain that keeps secrets</h1>
+      <p class="lede">A new kind of blockchain where your data can stay encrypted by default — even while it's being used. Here's what that means, in plain English.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#problem">Start from the basics</a>
+        <a class="btn" href="#how">How it works</a>
+      </div>
+    </div>
+
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="gem-rings">
+        <div class="gem-ring r3 amb3"></div>
+        <div class="gem-ring r2 amb2"></div>
+        <div class="gem-ring r1 amb1"></div>
+      </div>
+      <div class="gem-tilt" id="gemTilt">
+      <div class="gem-wrap" id="gemWrap">
+        <!-- Seismic mark: 5 facets from brandkit/Logo Black.svg, scaled ×4 -->
+        <svg class="gem-svg" viewBox="0 0 178 260" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- lightness mirrors the logo's facet ordering: central face darkest, slivers lightest -->
+            <linearGradient id="fg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9a7d8c"/><stop offset="100%" stop-color="#74586a"/></linearGradient>
+            <linearGradient id="fg2" x1="10%" y1="0%" x2="90%" y2="100%"><stop offset="0%" stop-color="#6e5260"/><stop offset="100%" stop-color="#50384a"/></linearGradient>
+            <linearGradient id="fg3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#917484"/><stop offset="100%" stop-color="#6a4f5d"/></linearGradient>
+            <linearGradient id="fg4" x1="15%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="#523541"/><stop offset="55%" stop-color="#46303b"/><stop offset="100%" stop-color="#382230"/></linearGradient>
+            <linearGradient id="fg5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7e6272"/><stop offset="100%" stop-color="#563e4c"/></linearGradient>
+          </defs>
+
+          <!-- facets (no stroke here; bright edges drawn as a separate layer on top) -->
+          <g id="facets">
+            <polygon points="174.25,158.45 149.01,128.17 156.15,48.55" fill="url(#fg1)"/>
+            <polygon points="152.95,31.29 144.76,122.67 85.35,45.08 88.04,2.36" fill="url(#fg2)"/>
+            <polygon points="80.63,44.96 17.24,129.21 88.04,2.36" fill="url(#fg3)"/>
+            <polygon points="143.66,129.01 61.74,250.04 2.36,156.84 82.96,49.73" fill="url(#fg4)"/>
+            <polygon points="141.21,256.28 64.45,256.28 147.12,132.28 174.28,165.34" fill="url(#fg5)"/>
+          </g>
+
+          <!-- bright crystalline edges (the white facet seams from the official render) -->
+          <g fill="none" stroke="rgba(232,222,228,.92)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+            <polygon points="174.25,158.45 149.01,128.17 156.15,48.55"/>
+            <polygon points="152.95,31.29 144.76,122.67 85.35,45.08 88.04,2.36"/>
+            <polygon points="80.63,44.96 17.24,129.21 88.04,2.36"/>
+            <polygon points="143.66,129.01 61.74,250.04 2.36,156.84 82.96,49.73"/>
+            <polygon points="141.21,256.28 64.45,256.28 147.12,132.28 174.28,165.34"/>
+          </g>
+        </svg>
+        <canvas class="gem-light" id="gemLight"></canvas>
+      </div>
+      </div>
+      <div class="hint">Move your cursor</div>
+    </div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap reveal">
+    <span class="kicker">Start here</span>
+    <h2>Most blockchains are made of glass</h2>
+    <p class="prose">On Ethereum and almost every public chain, <strong>everything is visible forever</strong>: your balance, every trade, every message. That openness is powerful — but it also means anyone can watch what you hold and what you do. Imagine your bank statement printed on a billboard, permanently.</p>
+    <div class="compare">
+      <div class="col glass">
+        <span class="tag">A normal public chain</span>
+        <ul>
+          <li><i class="ti ti-eye"></i> Anyone can see your balance</li>
+          <li><i class="ti ti-eye"></i> Every trade is public, forever</li>
+          <li><i class="ti ti-eye"></i> Bots can front-run your moves</li>
+        </ul>
+      </div>
+      <div class="col sealed">
+        <span class="tag">Seismic</span>
+        <ul>
+          <li><i class="ti ti-lock"></i> Balances can be private by default</li>
+          <li><i class="ti ti-lock"></i> Inputs are encrypted before they're sent</li>
+          <li><i class="ti ti-lock"></i> Data stays sealed even while computing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="what">
+  <div class="wrap reveal">
+    <span class="kicker">The basics</span>
+    <h2>So, what is Seismic?</h2>
+    <p class="prose">Seismic is a <strong>Layer 1 blockchain</strong> (its own base network, like Ethereum) that builds encryption right into the protocol. It's <strong>EVM-compatible</strong> — it runs the same kind of smart contracts and uses the same developer tools as Ethereum — but data can be <strong>private by default</strong>. The simplest way to think about it: Ethereum, with a privacy layer baked in instead of bolted on.</p>
+    <div class="grid3">
+      <div class="card"><i class="ti ti-lock ic"></i><h3>Private by default</h3><p>Sensitive data is encrypted at the protocol level, not patched in at the wallet.</p></div>
+      <div class="card"><i class="ti ti-code ic"></i><h3>EVM-compatible</h3><p>Write Solidity, deploy with Foundry, use Viem — the tools Ethereum devs already know.</p></div>
+      <div class="card"><i class="ti ti-shield-lock ic"></i><h3>Hardware-secured</h3><p>Every node runs inside secure hardware (a TEE) that can compute on data without exposing it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">How it works</span>
+      <h2>Three ways Seismic keeps things private</h2>
+      <p class="lead">The hard part is doing useful work on data without ever revealing it. Here's how Seismic pulls that off — with a short animation for each idea.</p>
+    </div>
+
+    <div class="feature reveal">
+      <div class="ftext">
+        <div class="num">01</div>
+        <h3>Encrypted execution</h3>
+        <p>Smart contracts run inside a Trusted Execution Environment (TEE) — a sealed, tamper-proof region of hardware. Your inputs are encrypted on the way in and stay encrypted while the contract computes on them.</p>
+        <div class="plain"><b>In plain English</b>The computer runs your transaction inside a locked box. It can do the math without ever seeing your secrets in the clear — not even the operator can peek.</div>
+      </div>
+      <div class="videoframe"><video autoplay muted loop playsinline poster="assets/img/tee-poster.png"><source src="assets/video/ExplainerTEE.mp4" type="video/mp4" /></video></div>
+    </div>
+
+    <div class="feature rev reveal">
+      <div class="ftext">
+        <div class="num">02</div>
+        <h3>Encrypted global state</h3>
+        <p>Apps don't live in silos — they share one global state. On Seismic that shared state stays encrypted end-to-end, so apps can still work together while the data between them stays hidden from outsiders.</p>
+        <div class="plain"><b>In plain English</b>Different apps can still talk to each other, but the information passing between them stays scrambled to everyone else.</div>
+      </div>
+      <div class="videoframe"><video autoplay muted loop playsinline poster="assets/img/state-poster.png"><source src="assets/video/ExplainerState.mp4" type="video/mp4" /></video></div>
+    </div>
+
+    <div class="feature reveal">
+      <div class="ftext">
+        <div class="num">03</div>
+        <h3>Private memory access</h3>
+        <p>Developers can mark specific data as private. Balances, order books and business logic get computed on-chain without ever being published for the world to see.</p>
+        <div class="plain"><b>In plain English</b>Builders simply tag what should stay secret, and the chain keeps it that way — no cryptography degree required.</div>
+      </div>
+      <div class="videoframe"><video autoplay muted loop playsinline poster="assets/img/mem-poster.png"><source src="assets/video/ExplainerMemory.mp4" type="video/mp4" /></video></div>
+    </div>
+  </div>
+</section>
+
+<section id="tech">
+  <div class="wrap reveal">
+    <span class="kicker">Under the hood</span>
+    <h2>The tech, simplified</h2>
+    <p class="lead">You don't need this to use Seismic — but if you're curious, here's the real machinery, with what each piece means for you.</p>
+    <div class="tech">
+      <div class="trow"><div class="k">suint · sbool · saddress</div><div class="d"><b>Shielded types.</b> Normal Solidity has <span style="font-family:var(--mono)">uint</span>; Seismic adds encrypted “s” versions. Developers barely change their code to make data private.</div></div>
+      <div class="trow"><div class="k">ECDH + AES-GCM</div><div class="d"><b>Client-side encryption.</b> Your transaction is locked on your own device before it's sent. Only the network's secure nodes can open it.</div></div>
+      <div class="trow"><div class="k">TEE, not ZK</div><div class="d"><b>Trusted hardware.</b> Privacy comes from every node running inside a secure enclave — a different design choice than zero-knowledge proofs, optimised for speed and familiar tooling.</div></div>
+      <div class="trow"><div class="k">seismic-reth · Mercury</div><div class="d"><b>A shielded engine.</b> Seismic's node is a fork of Reth that splits memory into private and public regions, with new opcodes (CLOAD / CSTORE) for encrypted storage.</div></div>
+      <div class="trow"><div class="k">Solidity · Foundry · Viem</div><div class="d"><b>Still just Ethereum tooling.</b> If you can build on Ethereum, you can build on Seismic — same languages, same workflow.</div></div>
+    </div>
+<pre><span class="c">// On most chains, this balance is public:</span>
+uint256 balance;
+
+<span class="c">// On Seismic, one letter keeps it encrypted:</span>
+<span class="s">suint256</span> balance;   <span class="c">// stays private, on-chain</span></pre>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap reveal">
+    <span class="kicker">Why it matters</span>
+    <h2>What you can build with privacy</h2>
+    <div class="grid3">
+      <div class="card"><i class="ti ti-arrows-exchange ic"></i><h3>Confidential DeFi</h3><p>Trade and lend without broadcasting your positions for bots to exploit.</p></div>
+      <div class="card"><i class="ti ti-gavel ic"></i><h3>Sealed-bid auctions</h3><p>Bids stay hidden until they close — no sniping, no front-running.</p></div>
+      <div class="card"><i class="ti ti-wallet ic"></i><h3>Private payments</h3><p>Salaries, invoices and transfers that don't expose your finances to everyone.</p></div>
+      <div class="card"><i class="ti ti-device-gamepad-2 ic"></i><h3>Games that don't leak</h3><p>Hidden moves, fog-of-war and secret state — finally possible on-chain.</p></div>
+      <div class="card"><i class="ti ti-building-bank ic"></i><h3>Fintech & compliance</h3><p>Meet data-privacy rules while still settling on a public network.</p></div>
+      <div class="card"><i class="ti ti-shield-check ic"></i><h3>Encrypt all chains</h3><p>Seismic's mission: make privacy the default across Web3, not the exception.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="backers">
+  <div class="wrap reveal">
+    <span class="kicker">The money</span>
+    <h2>Who's backing Seismic?</h2>
+    <p class="lead">Seismic has raised <strong style="color:var(--text)">$17M</strong> across two rounds — both led by a16z crypto, one of the most respected funds in the space.</p>
+    <div class="stats">
+      <div class="stat"><div class="big">$17M</div><div class="lbl">Total raised</div></div>
+      <div class="stat"><div class="big">2</div><div class="lbl">Rounds, both a16z-led</div></div>
+      <div class="stat"><div class="big">2025</div><div class="lbl">Seed + follow-on</div></div>
+    </div>
+    <div class="timeline">
+      <div class="tl"><div class="when">Mar 2025</div><div><div class="amt">$7M seed</div><div class="who">Led by a16z crypto · with Polychain, 1kx and others</div></div></div>
+      <div class="tl"><div class="when">Nov 2025</div><div><div class="amt">$10M round</div><div class="who">Led by a16z crypto · with Amber Group, Polychain, TrueBridge, dao5, LayerZero</div></div></div>
+    </div>
+    <div class="chips">
+      <span class="chip">a16z crypto</span><span class="chip">Polychain</span><span class="chip">1kx</span>
+      <span class="chip">Amber Group</span><span class="chip">TrueBridge</span><span class="chip">dao5</span><span class="chip">LayerZero</span>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap reveal">
+    <span class="kicker">The builders</span>
+    <h2>The people behind it</h2>
+    <div class="grid2">
+      <div class="card"><div class="person"><div class="av"><img src="assets/img/lyron.jpg" alt="Lyron Co Ting Keh" loading="lazy" onerror="this.remove()">LK</div><div><h3>Lyron Co Ting Keh</h3><div class="role">Founder</div><p>Stanford CS &amp; Math. Previously built privacy tooling for Zcash and Aztec, and founded an edtech company before Seismic.</p></div></div></div>
+      <div class="card"><div class="person"><div class="av"><img src="assets/img/peter.jpg" alt="Peter He" loading="lazy" onerror="this.remove()">PH</div><div><h3>Peter He</h3><div class="role">Core engineer</div><p>Led Ethereum application-chain frameworks; specialises in distributed systems and privacy technology — driving Seismic's implementation.</p></div></div></div>
+    </div>
+    <p class="prose">The wider team includes engineers and operators with experience from <strong>Wintermute, Google X and Apple R&amp;D</strong> — a mix of crypto-native and deep-tech backgrounds.</p>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="wrap reveal">
+    <span class="kicker">Newbie glossary</span>
+    <h2>Words you'll see, decoded</h2>
+    <details><summary>Layer 1 (L1)</summary><p>A base blockchain that runs and secures itself, like Ethereum or Bitcoin — as opposed to a Layer 2 that sits on top of one. Seismic is its own L1.</p></details>
+    <details><summary>EVM</summary><p>The Ethereum Virtual Machine — the “engine” that runs smart contracts. EVM-compatible means Ethereum apps and tools work with little to no changes.</p></details>
+    <details><summary>TEE (Trusted Execution Environment)</summary><p>A locked, tamper-resistant area inside a computer's chip. Code and data inside it are hidden even from the machine's owner — Seismic uses TEEs to compute on encrypted data.</p></details>
+    <details><summary>Shielded types</summary><p>Encrypted versions of normal data types (<span style="font-family:var(--mono)">suint</span>, <span style="font-family:var(--mono)">sbool</span>, <span style="font-family:var(--mono)">saddress</span>). Mark a value as shielded and it stays private on-chain.</p></details>
+    <details><summary>Calldata</summary><p>The input you send along with a transaction. On Seismic it's encrypted on your device first, so only secure nodes can read it.</p></details>
+    <details><summary>Front-running</summary><p>When a bot sees your pending transaction and jumps ahead of it to profit. Encrypting inputs makes this much harder.</p></details>
+  </div>
+</section>
+
+<section id="certify">
+  <div class="wrap reveal">
+    <div class="certify-stage">
+      <div class="cf-aurora" aria-hidden="true"><b></b><b></b><b></b></div>
+      <div class="certify-card" id="certifyCard">
+        <div class="cf-spot" aria-hidden="true"></div>
+        <span class="kicker">Prove it</span>
+        <h2>Get <span class="accent">Seismic 101</span> certified</h2>
+        <p>Think the encrypted chain finally clicked? Pass the 8-question exam, verify you're in the Seismic Discord, and claim a personalized Certificate of Knowledge — yours to download and share.</p>
+        <div class="certify-meta">
+          <span class="chip">8 questions · pulled at random</span>
+          <span class="chip">Pass mark 7 / 8</span>
+          <span class="chip">Discord-verified</span>
+        </div>
+        <div class="cta-row">
+          <button class="btn primary big-cta" id="startQuizBtn" type="button">Take the exam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Seismic 101 overlay: quiz → claim → certificate ══ -->
+<div id="cert-overlay" role="dialog" aria-modal="true" aria-label="Seismic 101 certification">
+  <button class="cert-close" id="certCloseBtn" type="button" aria-label="Close">✕</button>
+  <div class="cert-shell">
+
+    <!-- SCREEN: quiz -->
+    <section class="cert-screen" id="scr-quiz">
+      <span class="kicker">Seismic 101 · Final exam</span>
+      <h3 class="scr-title">Answer all eight</h3>
+      <div class="quiz-progress"><span id="quizCount">0 / 8 answered</span><span class="quiz-bar"><i id="quizBarFill"></i></span></div>
+      <div id="quizQuestions"></div>
+      <p class="quiz-error" id="quizError"></p>
+      <div class="quiz-actions">
+        <button class="btn primary" id="submitQuizBtn" type="button">Submit exam</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: result -->
+    <section class="cert-screen" id="scr-result">
+      <span class="kicker">Your result</span>
+      <div class="result-score" id="resultScore">— <small>/ 8</small></div>
+      <div class="result-tag" id="resultTag"></div>
+      <p class="scr-sub" id="resultMsg" style="margin-top:14px"></p>
+      <div class="quiz-actions" id="resultActions"></div>
+      <div id="quizReview" style="margin-top:30px"></div>
+    </section>
+
+    <!-- SCREEN: connect Discord -->
+    <section class="cert-screen" id="scr-connect">
+      <span class="kicker">One step left</span>
+      <h3 class="scr-title">Verify on Discord to claim</h3>
+      <p class="scr-sub">You passed. Connect your Discord (read-only) so we can confirm you're a member of the Seismic server and read your Magnitude tier. No wallet, no linking.</p>
+      <button class="discord-btn" id="discordBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.492c-1.53-.69-3.17-1.2-4.885-1.49a.075.075 0 0 0-.079.036c-.21.369-.444.85-.608 1.23a18.566 18.566 0 0 0-5.487 0 12.36 12.36 0 0 0-.617-1.23A.077.077 0 0 0 8.562 3c-1.714.29-3.354.8-4.885 1.491a.07.07 0 0 0-.032.027C.533 9.093-.32 13.555.099 17.961a.08.08 0 0 0 .031.055 20.03 20.03 0 0 0 5.993 2.98.078.078 0 0 0 .084-.026 13.83 13.83 0 0 0 1.226-1.963.074.074 0 0 0-.041-.104 13.175 13.175 0 0 1-1.872-.878.075.075 0 0 1-.008-.125c.126-.093.252-.19.372-.287a.075.075 0 0 1 .078-.01c3.927 1.764 8.18 1.764 12.061 0a.075.075 0 0 1 .079.009c.12.098.245.195.372.288a.075.075 0 0 1-.006.125c-.598.344-1.22.635-1.873.877a.075.075 0 0 0-.041.105c.36.687.772 1.341 1.225 1.962a.077.077 0 0 0 .084.028 19.963 19.963 0 0 0 6.002-2.981.076.076 0 0 0 .032-.054c.5-5.094-.838-9.52-3.549-13.442a.06.06 0 0 0-.031-.028zM8.02 15.278c-1.182 0-2.157-1.069-2.157-2.38 0-1.312.956-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.956 2.38-2.157 2.38zm7.975 0c-1.183 0-2.157-1.069-2.157-2.38 0-1.312.955-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.946 2.38-2.157 2.38z"/></svg>
+        Connect with Discord
+      </button>
+      <p class="connect-note">Read-only access · No wallet · No linking required</p>
+    </section>
+
+    <!-- SCREEN: checking -->
+    <section class="cert-screen" id="scr-checking">
+      <div class="checking"><span class="spinner"></span> Reading the ley lines…</div>
+    </section>
+
+    <!-- SCREEN: not a member -->
+    <section class="cert-screen" id="scr-notmember">
+      <span class="kicker">Almost there</span>
+      <h3 class="scr-title">Join the Seismic server to claim</h3>
+      <p class="scr-sub" id="notMemberMsg">We couldn't find you in the Seismic Discord. Hop in, then come back and verify to claim your certificate.</p>
+      <div class="quiz-actions">
+        <a class="btn primary" href="https://discord.gg/seismic" target="_blank" rel="noopener">Join the Seismic Discord</a>
+        <button class="btn" id="retryConnectBtn" type="button">Try another account</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: certificate -->
+    <section class="cert-screen" id="scr-cert">
+      <span class="kicker">Certified</span>
+      <h3 class="scr-title">Your Certificate of Knowledge</h3>
+      <div class="cert-wrap" id="certWrap" role="img" aria-label="Seismic 101 Certificate of Knowledge">
+        <img class="cert-img" id="certImg" src="assets/img/cert-frame-noborder.png" alt="" crossorigin="anonymous" />
+        <div class="cert-field cert-recipient" id="certRecipient"></div>
+        <div class="cert-field cert-date" id="certDate"></div>
+        <div class="cert-field cert-mag" id="certMag"></div>
+        <div class="cert-field cert-score" id="certScore"></div>
+        <div class="cert-sweep" aria-hidden="true"></div>
+      </div>
+      <div class="cert-actions">
+        <button class="btn primary" id="downloadCertBtn" type="button">⬇ Download</button>
+        <button class="btn" id="copyCertBtn" type="button">Copy</button>
+        <button class="btn" id="shareCertBtn" type="button">Share on X</button>
+      </div>
+      <p class="cert-credit">Certificate art &amp; design by <a href="https://x.com/0xKreko" target="_blank" rel="noopener">@0xKreko</a></p>
+    </section>
+
+  </div>
+</div>
+<div id="cert-toast"></div>
+
+<footer>
+  <div class="wrap">
+    <span>Designed, illustrated &amp; animated by <a href="https://x.com/0xKreko" target="_blank" rel="noopener">Kreko (@0xKreko)</a> · Motion built with Remotion</span>
+    <img src="assets/img/wordmark-light.svg" alt="Seismic" style="height:24px" />
+  </div>
+  <p class="disclaimer">Community-made educational explainer — not an official Seismic property. Funding, team and technical details reflect publicly reported information as of June 2026 and may change; verify against official Seismic channels before relying on anything here.</p>
+</footer>
+
+<script>
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // certify card — cursor spotlight
+  (function(){
+    const c=document.getElementById('certifyCard');
+    if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    c.addEventListener('pointermove',e=>{
+      const r=c.getBoundingClientRect();
+      c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');
+      c.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
+    });
+  })();
+
+  // hero stone — per-facet specular + cursor tilt + light inertia (Seismic mark geometry)
+  (function(){
+    const stage=document.getElementById('stage');
+    const tilt=document.getElementById('gemTilt');
+    const wrap=document.getElementById('gemWrap');
+    const lc=document.getElementById('gemLight');
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!stage||!wrap||!lc||reduce) return;
+    const svg=wrap.querySelector('.gem-svg');
+    const ctx=lc.getContext('2d');
+    const W=178,H=260;
+    const DPR=Math.min(window.devicePixelRatio||1,2);
+    lc.width=W*DPR; lc.height=H*DPR; ctx.scale(DPR,DPR);
+
+    // the 5 official facets, in SVG coords — drives per-facet specular
+    const FACETS=[
+      [[174.25,158.45],[149.01,128.17],[156.15,48.55]],
+      [[152.95,31.29],[144.76,122.67],[85.35,45.08],[88.04,2.36]],
+      [[80.63,44.96],[17.24,129.21],[88.04,2.36]],
+      [[143.66,129.01],[61.74,250.04],[2.36,156.84],[82.96,49.73]],
+      [[141.21,256.28],[64.45,256.28],[147.12,132.28],[174.28,165.34]],
+    ];
+    // outer silhouette — clips the soft glow
+    const SIL=[
+      [88.04,2.36],[152.95,31.29],[156.15,48.55],[174.25,158.45],[174.28,165.34],
+      [141.21,256.28],[64.45,256.28],[61.74,250.04],[2.36,156.84],[17.24,129.21],[88.04,2.36]
+    ];
+    const CENTROIDS=FACETS.map(pts=>{let x=0,y=0;pts.forEach(p=>{x+=p[0];y+=p[1];});return [x/pts.length,y/pts.length];});
+
+    // gem geometry in screen px (stable, not read per-frame to avoid float/tilt feedback)
+    let gcx=0,gcy=0,gw=W,gh=H;
+    function measure(){
+      const s=stage.getBoundingClientRect(), g=svg.getBoundingClientRect();
+      gcx=s.left+s.width/2; gcy=s.top+s.height/2;
+      gw=g.width||W; gh=g.height||H;
+    }
+    measure();
+    addEventListener('resize',measure,{passive:true});
+    addEventListener('scroll',measure,{passive:true});
+
+    let tx=-999,ty=-999,mx=-999,my=-999,op=0,opTarget=0,rotX=0,rotY=0,rotXt=0,rotYt=0,raf=null;
+
+    function inPoly(px,py,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))hit=!hit;}return hit;}
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      if(op<0.01)return;
+      // per-facet specular: each facet brightens with cursor proximity
+      ctx.globalCompositeOperation='lighter';
+      for(let i=0;i<FACETS.length;i++){
+        const [cx,cy]=CENTROIDS[i];
+        const d=Math.hypot(mx-cx,my-cy);
+        let b=Math.max(0,1-d/95); b=b*b;
+        const a=b*0.5*op;
+        if(a<0.012)continue;
+        ctx.beginPath();
+        FACETS[i].forEach((p,k)=>k===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));
+        ctx.closePath();
+        ctx.fillStyle=`rgba(255,236,246,${a})`;
+        ctx.fill();
+      }
+      // soft glow on top, clipped to the silhouette
+      ctx.save();ctx.beginPath();
+      SIL.forEach((p,k)=>k===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));
+      ctx.closePath();ctx.clip();
+      const g=ctx.createRadialGradient(mx,my,0,mx,my,130*op);
+      g.addColorStop(0,`rgba(255,225,240,${0.26*op})`);
+      g.addColorStop(0.4,`rgba(225,180,205,${0.14*op})`);
+      g.addColorStop(1,'rgba(130,90,109,0)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      const g2=ctx.createRadialGradient(mx,my,0,mx,my,34*op);
+      g2.addColorStop(0,`rgba(255,245,250,${0.20*op})`);
+      g2.addColorStop(1,'rgba(255,215,238,0)');
+      ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+      ctx.restore();
+      ctx.globalCompositeOperation='source-over';
+    }
+
+    function loop(){
+      if(mx<-900){mx=tx;my=ty;}else{mx+=(tx-mx)*0.18;my+=(ty-my)*0.18;}
+      op+=(opTarget-op)*0.12;
+      rotX+=(rotXt-rotX)*0.12; rotY+=(rotYt-rotY)*0.12;
+      tilt.style.transform=`rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      draw();
+      lc.style.opacity=op>0.01?'1':'0';
+      const settled=Math.abs(op-opTarget)<0.003&&opTarget<0.01&&Math.abs(rotX)<0.05&&Math.abs(rotY)<0.05&&Math.abs(mx-tx)<0.3;
+      if(settled){raf=null;lc.style.opacity='0';tilt.style.transform='';}
+      else{raf=requestAnimationFrame(loop);}
+    }
+    function kick(){if(!raf)raf=requestAnimationFrame(loop);}
+
+    function onMove(e){
+      const px=e.clientX,py=e.clientY;
+      tx=(px-gcx)/gw*W+W/2; ty=(py-gcy)/gh*H+H/2;
+      const sr=stage.getBoundingClientRect();
+      const inside=px>=sr.left&&px<=sr.right&&py>=sr.top&&py<=sr.bottom;
+      if(inside){
+        const onGem=inPoly(tx,ty,SIL);
+        const dist=Math.hypot(tx-W/2,ty-H/2),maxD=Math.max(W,H)*0.85;
+        opTarget=onGem?1.0:Math.max(0,(1-dist/maxD)*0.5);
+        const nx=(px-(sr.left+sr.width/2))/(sr.width/2);
+        const ny=(py-(sr.top+sr.height/2))/(sr.height/2);
+        const MAX=10;
+        rotYt=Math.max(-MAX,Math.min(MAX,nx*MAX));
+        rotXt=Math.max(-MAX,Math.min(MAX,-ny*MAX));
+      }else{opTarget=0;rotXt=0;rotYt=0;}
+      kick();
+    }
+    stage.addEventListener('pointermove',onMove,{passive:true});
+    stage.addEventListener('pointerdown',onMove,{passive:true});
+    stage.addEventListener('pointerleave',()=>{opTarget=0;rotXt=0;rotYt=0;kick();},{passive:true});
+  })();
+</script>
+
+<!-- ════════════════════ Seismic 101 — quiz · claim · certificate ════════════════════ -->
+<script>
+(function(){
+  'use strict';
+
+  /* ╔══════════════════════════════════════════════════════════════════════╗
+     ║  CERTIFICATE OVERLAY POSITIONS — tweak these freely.                   ║
+     ║  x / y are % of the certificate image (0–100), measured to the CENTRE  ║
+     ║  of each text field. size is in cqw (% of the cert's own width), so it ║
+     ║  scales on desktop AND mobile. maxW is the max text width (% of cert)  ║
+     ║  before the line auto-shrinks to fit.                                  ║
+     ╚══════════════════════════════════════════════════════════════════════╝ */
+  const CERT_POS = {
+    recipient: { x: 50.0, y: 51.4, size: 4.0, maxW: 46 },  // long blank line under "PRESENTED TO"
+    date:      { x: 51.5, y: 67.9, size: 2.4, maxW: 26 },  // the "Given ____" line
+    magnitude: { x: 30.2, y: 75.7, size: 2.1, maxW: 15 },  // sits above the MAGNITUDE label
+    score:     { x: 69.7, y: 75.6, size: 2.5, maxW: 14 },  // sits above the SCORE label
+  };
+  const INK = '#1a1208';            // dark ink for recipient / date / score
+  const QUIZ_PASS = 7;              // need ≥ 7 / 8
+  const QUIZ_DRAW = 8;              // questions pulled per attempt
+
+  /* ── Discord OAuth (reused from Kreko-seismic_cards.html) ── */
+  const CLIENT_ID = '1514362882589200395';
+  const GUILD_ID  = '1343751435711414362';
+  const REDIRECT_URI = location.origin + location.pathname;
+  const SCOPES = 'identify guilds.members.read';
+  const DISCORD_INVITE = 'https://discord.gg/7NrTZKqPxE';
+
+  const MAG_ROLE_IDS = {
+    '1346572377470795966':'Mag 1','1346572773656367114':'Mag 2',
+    '1346572989654765691':'Mag 3','1346583232220500051':'Mag 4','1346583465704951879':'Mag 5',
+    '1346583601025781760':'Mag 6','1346583708018278481':'Mag 7','1346583804630011914':'Mag 8',
+    '1346583929473335429':'Mag 9',
+  };
+  const MAG_META = {
+    'Mag 1':{tier:1,label:'Magnitude I',   color:'#615157'},
+    'Mag 2':{tier:2,label:'Magnitude II',  color:'#C8A24B'},
+    'Mag 3':{tier:3,label:'Magnitude III', color:'#3BEB3B'},
+    'Mag 4':{tier:4,label:'Magnitude IV',  color:'#3D5B00'},
+    'Mag 5':{tier:5,label:'Magnitude V',   color:'#23611C'},
+    'Mag 6':{tier:6,label:'Magnitude VI',  color:'#F5C400'},
+    'Mag 7':{tier:7,label:'Magnitude VII', color:'#F97316'},
+    'Mag 8':{tier:8,label:'Magnitude VIII',color:'#E03010'},
+    'Mag 9':{tier:9,label:'Magnitude IX',  color:'#2B7FFF'},
+  };
+
+  /* ── Question pool (from 2026-06-08-seismic-101-quiz-pool.md) ── */
+  const POOL = [
+    {m:1,q:"On Ethereum and most public chains, who can see your wallet balance and full transaction history?",o:["Only you","Only people you've transacted with","Anyone, permanently","Only validators"],a:2,why:"Public chains are transparent by default — every balance and move is visible forever."},
+    {m:1,q:"What's the main downside of a fully transparent blockchain?",o:["Slower transactions","Anyone can watch what you hold and trade","It can't run smart contracts","Higher energy use"],a:1,why:"Transparency exposes your strategy — e.g. bots reacting to your trades."},
+    {m:1,q:"What is \"front-running\" in crypto?",o:["Paying more to skip the queue","A bot acting on your pending transaction before it confirms","Running a node before others","Pre-ordering a token"],a:1,why:"Visible pending transactions let others jump ahead; encryption makes this much harder."},
+    {m:1,q:"Seismic's mission is best summed up as…",o:["Faster blocks","Lower fees","Encrypt all chains","Replace Ethereum"],a:2,why:"Seismic's goal is protocol-level privacy as the default across Web3."},
+    {m:2,q:"Seismic is which kind of network?",o:["A Layer 2 rollup on Ethereum","Its own Layer 1 blockchain","A centralized database","A wallet app"],a:1,why:"Seismic is its own base-layer L1, not an L2 rollup."},
+    {m:2,q:"What does \"EVM-compatible\" mean for Seismic?",o:["It only works with Bitcoin","It runs Ethereum-style contracts and tooling","It has no smart contracts","It needs a brand-new language"],a:1,why:"EVM compatibility lets developers reuse Solidity and existing tools."},
+    {m:2,q:"The best one-line description of Seismic is…",o:["Ethereum, but slower","Ethereum with privacy built into the protocol","A meme privacy coin","A Bitcoin sidechain"],a:1,why:"Privacy is built into the base protocol, not bolted on at the wallet."},
+    {m:2,q:"On Seismic, data privacy is…",o:["Impossible","Validator-only","On by default at the protocol level","A third-party plugin"],a:2,why:"Contracts can keep data private natively, without external mixers or add-ons."},
+    {m:3,q:"Where does Seismic run contracts so inputs stay hidden?",o:["In the public mempool","Inside a Trusted Execution Environment","On a centralized cloud server","In the user's wallet"],a:1,why:"TEEs are secure hardware enclaves that compute on data without exposing it."},
+    {m:3,q:"What does \"TEE\" stand for?",o:["Total Encryption Engine","Trusted Execution Environment","Transparent Ethereum Extension","Token Exchange Escrow"],a:1,why:"A hardware enclave whose contents are hidden even from the machine's owner."},
+    {m:3,q:"With encrypted global state, Seismic apps can…",o:["Never interact","Stay composable while shared data stays encrypted","Only run if they're public","Only store data off-chain"],a:1,why:"Composability is preserved, while the data flowing between apps stays private."},
+    {m:3,q:"What does private memory let developers do?",o:["Delete the chain","Make transactions free","Compute on data on-chain without revealing it","Hide the whole network"],a:2,why:"Builders tag what should stay secret; balances and logic compute without going public."},
+    {m:4,q:"Which Solidity type stays encrypted on Seismic?",o:["uint256","suint256","cuint256","xuint256"],a:1,why:"Shielded types use the s-prefix: suint, sbool and saddress."},
+    {m:4,q:"Seismic's privacy is powered mainly by…",o:["Zero-knowledge proofs","Trusted Execution Environments","Mixers and tumblers","Off-chain storage"],a:1,why:"Seismic uses TEEs rather than a zero-knowledge proof scheme."},
+    {m:4,q:"When is your transaction data encrypted?",o:["Never","After it's mined","On your device, before it's sent","Only by the exchange"],a:2,why:"Calldata is encrypted client-side; only the network's secure nodes can open it."},
+    {m:4,q:"To build on Seismic, an Ethereum developer needs to…",o:["Learn a brand-new language","Use the same tools — Solidity, Foundry, Viem","Drop smart contracts","Write only in assembly"],a:1,why:"Seismic keeps the familiar Ethereum developer workflow."},
+    {m:5,q:"Which is a strong use case for Seismic's privacy?",o:["Public balances for everyone","Sealed-bid auctions","A public net-worth leaderboard","Broadcasting trades to bots"],a:1,why:"Confidential DeFi, sealed-bid auctions, private payments and no-leak games all need privacy."},
+    {m:5,q:"How much has Seismic raised in total?",o:["~$7M","~$17M","~$50M","~$170M"],a:1,why:"A $7M seed plus a $10M round totals about $17M."},
+    {m:5,q:"Which firm has led Seismic's funding rounds?",o:["a16z crypto","Sequoia Capital","Coinbase Ventures","Paradigm"],a:0,why:"a16z crypto led both the seed and the follow-on round."},
+    {m:5,q:"In the Seismic community, \"Magnitude\" is…",o:["The token price","A transaction's size","A contribution-based role system","The number of nodes"],a:2,why:"Magnitude rewards real contributions — it's why the certificate shows your tier."},
+  ];
+
+  /* ── tiny helpers ── */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function toast(msg){const t=$('cert-toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+  /* ── overlay + screen routing ── */
+  const overlay = $('cert-overlay');
+  function openOverlay(){overlay.classList.add('open');document.body.style.overflow='hidden';}
+  function closeOverlay(){overlay.classList.remove('open');document.body.style.overflow='';}
+  function showScreen(name){
+    overlay.querySelectorAll('.cert-screen').forEach(s=>s.classList.remove('active'));
+    const el=$('scr-'+name); if(el){el.classList.add('active');overlay.scrollTop=0;}
+  }
+
+  /* ════════════════ QUIZ ════════════════ */
+  let currentSet=[];        // [{...question, opts:[shuffled], correct:index}]
+  let lastScore=0;
+
+  function buildSet(){
+    // pull QUIZ_DRAW at random, lightly balanced across modules
+    const byMod={};POOL.forEach(q=>{(byMod[q.m]=byMod[q.m]||[]).push(q);});
+    let picks=[];
+    Object.values(byMod).forEach(arr=>{const s=shuffle(arr);picks.push(s[0]);}); // 1 per module (5)
+    const rest=shuffle(POOL.filter(q=>!picks.includes(q)));
+    picks=picks.concat(rest).slice(0,QUIZ_DRAW);
+    picks=shuffle(picks);
+    currentSet=picks.map(q=>{
+      const opts=shuffle(q.o.map((text,i)=>({text,isCorrect:i===q.a})));
+      return {q:q.q,why:q.why,opts,correct:opts.findIndex(o=>o.isCorrect)};
+    });
+  }
+
+  function renderQuiz(){
+    const wrap=$('quizQuestions');
+    wrap.innerHTML=currentSet.map((item,qi)=>`
+      <div class="qcard" data-qi="${qi}">
+        <div class="qnum">QUESTION ${qi+1} OF ${QUIZ_DRAW}</div>
+        <div class="qtext">${esc(item.q)}</div>
+        <div class="qopts">
+          ${item.opts.map((o,oi)=>`
+            <label class="qopt" data-oi="${oi}">
+              <input type="radio" name="q${qi}" value="${oi}" />
+              <span class="dot"></span><span>${esc(o.text)}</span>
+            </label>`).join('')}
+        </div>
+      </div>`).join('');
+    wrap.querySelectorAll('.qopt').forEach(lab=>{
+      lab.addEventListener('click',()=>{
+        const card=lab.closest('.qcard');
+        card.querySelectorAll('.qopt').forEach(o=>o.classList.remove('sel'));
+        lab.classList.add('sel');
+        lab.querySelector('input').checked=true;
+        updateProgress();
+      });
+    });
+    $('quizError').textContent='';
+    updateProgress();
+  }
+
+  function answeredCount(){let n=0;currentSet.forEach((_,qi)=>{if(overlay.querySelector(`input[name="q${qi}"]:checked`))n++;});return n;}
+  function updateProgress(){
+    const n=answeredCount();
+    $('quizCount').textContent=`${n} / ${QUIZ_DRAW} answered`;
+    $('quizBarFill').style.width=(n/QUIZ_DRAW*100)+'%';
+  }
+
+  function startQuiz(){buildSet();renderQuiz();showScreen('quiz');openOverlay();}
+
+  function submitQuiz(){
+    if(answeredCount()<QUIZ_DRAW){
+      $('quizError').textContent='Answer every question before submitting.';
+      const first=currentSet.findIndex((_,qi)=>!overlay.querySelector(`input[name="q${qi}"]:checked`));
+      const card=$('quizQuestions').querySelector(`.qcard[data-qi="${first}"]`);
+      if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    let score=0;
+    currentSet.forEach((item,qi)=>{
+      const chosen=parseInt(overlay.querySelector(`input[name="q${qi}"]:checked`).value,10);
+      item.chosen=chosen;
+      if(chosen===item.correct)score++;
+    });
+    lastScore=score;
+    showResult(score);
+  }
+
+  function showResult(score){
+    const passed=score>=QUIZ_PASS;
+    $('resultScore').innerHTML=`${score} <small>/ ${QUIZ_DRAW}</small>`;
+    const tag=$('resultTag');tag.textContent=passed?'Passed':'Not yet';tag.className='result-tag '+(passed?'pass':'fail');
+    $('resultMsg').textContent=passed
+      ? "You clearly get the encrypted chain. Verify on Discord to claim your certificate."
+      : `You need at least ${QUIZ_PASS} of ${QUIZ_DRAW}. Review the answers below and try a fresh set.`;
+    // actions
+    const acts=$('resultActions');acts.innerHTML='';
+    if(passed){
+      sessionStorage.setItem('seismic101_pass','1');
+      sessionStorage.setItem('seismic101_score',String(score));
+      const b=document.createElement('button');b.className='btn primary';b.textContent='Continue to claim →';
+      b.onclick=()=>showScreen('connect');acts.appendChild(b);
+    }else{
+      sessionStorage.removeItem('seismic101_pass');
+      const b=document.createElement('button');b.className='btn primary';b.textContent='Try a new set';
+      b.onclick=startQuiz;acts.appendChild(b);
+    }
+    // review with teaching "why"
+    $('quizReview').innerHTML=currentSet.map((item,qi)=>`
+      <div class="qcard">
+        <div class="qnum">QUESTION ${qi+1}</div>
+        <div class="qtext">${esc(item.q)}</div>
+        <div class="qopts">
+          ${item.opts.map((o,oi)=>{
+            let cls='qopt';
+            if(oi===item.correct)cls+=' correct';
+            else if(oi===item.chosen)cls+=' wrong';
+            return `<div class="${cls}"><span class="dot"></span><span>${esc(o.text)}</span></div>`;
+          }).join('')}
+        </div>
+        <div class="qwhy"><b>Why</b>${esc(item.why)}</div>
+      </div>`).join('');
+    showScreen('result');
+  }
+
+  /* ════════════════ DISCORD OAUTH (Kreko logic) ════════════════ */
+  let currentUser=null;
+
+  function connectDiscord(){
+    sessionStorage.setItem('seismic101_return','1');
+    const p=new URLSearchParams({client_id:CLIENT_ID,redirect_uri:REDIRECT_URI,response_type:'token',scope:SCOPES});
+    location.href=`https://discord.com/api/oauth2/authorize?${p}`;
+  }
+
+  function getHighestMag(ids){
+    let best=null;
+    for(const id of ids){const n=MAG_ROLE_IDS[id];if(n&&MAG_META[n]&&(!best||MAG_META[n].tier>MAG_META[best].tier))best=n;}
+    return best;
+  }
+
+  async function handleCallback(token){
+    history.replaceState(null,'',location.pathname);
+    openOverlay();showScreen('checking');
+    try{
+      const [uRes,mRes]=await Promise.all([
+        fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:`Bearer ${token}`}}),
+        fetch(`https://discord.com/api/v10/users/@me/guilds/${GUILD_ID}/member`,{headers:{Authorization:`Bearer ${token}`}}),
+      ]);
+      if(!uRes.ok)throw new Error('Could not fetch your Discord profile.');
+      const user=await uRes.json();
+      const nick=user.global_name||user.username;
+      if(mRes.status===404){
+        $('notMemberMsg').textContent=`@${user.username} isn't in the Seismic server yet. Join, then come back and verify to claim.`;
+        showScreen('notmember');return;
+      }
+      if(!mRes.ok)throw new Error('Could not read your server membership.');
+      const mData=await mRes.json();
+      const serverNick=mData.nick||nick;
+      const detected=getHighestMag(mData.roles||[]);
+      currentUser={nick:serverNick,detected};
+      revealCertificate();
+    }catch(e){
+      $('notMemberMsg').textContent=e.message+' Please try connecting again.';
+      showScreen('notmember');
+    }
+  }
+
+  /* ════════════════ CERTIFICATE ════════════════ */
+  function fitField(el,maxWPct){
+    // shrink from the already-applied cqw size until the text fits maxWPct of the cert width
+    const wrap=$('certWrap');const cw=wrap.clientWidth;
+    if(!cw||cw<50)return;                        // layout not ready — keep the cqw size, don't collapse
+    const maxPx=cw*maxWPct/100;
+    let px=parseFloat(getComputedStyle(el).fontSize);  // current resolved cqw value
+    let guard=80;
+    while(el.scrollWidth>maxPx&&px>7&&guard-->0){px-=0.5;el.style.fontSize=px+'px';}
+  }
+
+  function placeFields(){
+    const map={recipient:'certRecipient',date:'certDate',magnitude:'certMag',score:'certScore'};
+    for(const k in map){
+      const el=$(map[k]),p=CERT_POS[k];
+      el.style.left=p.x+'%';el.style.top=p.y+'%';
+      el.style.fontSize=p.size+'cqw';            // base size scales with the cert width…
+      fitField(el,p.maxW);                       // …then shrink only if the line would overflow
+    }
+  }
+
+  function celebrateCert(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try{
+      const ac=new (window.AudioContext||window.webkitAudioContext)();
+      if(ac.state==='suspended') ac.resume();
+      const bell=(t,f,d,g)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),gn=ac.createGain(),g2=ac.createGain();
+        o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2.01;g2.gain.value=.25;
+        gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+        o.connect(gn);o2.connect(g2);g2.connect(gn);gn.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d);};
+      const t=ac.currentTime;
+      [523.25,659.25,783.99,1046.50,1318.51].forEach((f,i)=>bell(t+i*0.10,f,1.5,0.26));
+      for(let i=0;i<16;i++){const tt=t+0.1+Math.random()*0.8,o=ac.createOscillator(),gn=ac.createGain();
+        o.type='sine';o.frequency.value=1500+Math.random()*2800;
+        gn.gain.setValueAtTime(0,tt);gn.gain.linearRampToValueAtTime(0.07,tt+0.01);gn.gain.exponentialRampToValueAtTime(0.0001,tt+0.18);
+        o.connect(gn);gn.connect(ac.destination);o.start(tt);o.stop(tt+0.2);}
+    }catch(e){}
+  }
+
+  function revealCertificate(){
+    const score=sessionStorage.getItem('seismic101_score')||String(lastScore||QUIZ_DRAW);
+    const nick=(currentUser&&currentUser.nick)||'Seismic Initiate';
+    const detected=currentUser&&currentUser.detected;
+    const meta=detected?MAG_META[detected]:null;
+    const magText=meta?meta.label:'Member';
+    const magColor=meta?meta.color:'var(--plum-l)';
+    const dateStr=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+
+    $('certRecipient').textContent=nick;       $('certRecipient').style.color=INK;
+    $('certDate').textContent=dateStr;          $('certDate').style.color=INK;
+    $('certScore').textContent=`${score} / ${QUIZ_DRAW}`; $('certScore').style.color=INK;
+    const magEl=$('certMag');magEl.textContent=magText;magEl.style.color=magColor;magEl.style.fontWeight='600';
+
+    $('certWrap').setAttribute('aria-label',
+      `Seismic 101 Certificate of Knowledge awarded to ${nick}, ${magText}, score ${score} of ${QUIZ_DRAW}, given ${dateStr}.`);
+
+    showScreen('cert');
+    celebrateCert();
+    const img=$('certImg');
+    if(img.complete)placeFields(); else img.onload=placeFields;
+    requestAnimationFrame(placeFields);   // after layout settles
+    setTimeout(placeFields,80);           // fallback if rAF is throttled (tab not focused)
+  }
+
+  function downloadCert(){
+    const el=$('certWrap');
+    toast('Rendering your certificate…');
+    el.classList.add('capturing');
+    html2canvas(el,{scale:3,useCORS:true,allowTaint:true,backgroundColor:'#070405',logging:false})
+      .then(canvas=>{
+        const nick=((currentUser&&currentUser.nick)||'seismic').replace(/[^a-z0-9]+/gi,'-').toLowerCase();
+        const link=document.createElement('a');
+        link.download=`seismic-101-certificate-${nick}.png`;
+        link.href=canvas.toDataURL('image/png');link.click();
+        toast('Saved!');
+      }).catch(()=>toast('Render failed — try again.'))
+      .finally(()=>el.classList.remove('capturing'));
+  }
+
+  function copyCert(){
+    const el=$('certWrap');
+    toast('Copying…');
+    el.classList.add('capturing');
+    html2canvas(el,{scale:3,useCORS:true,allowTaint:true,backgroundColor:'#070405',logging:false})
+      .then(canvas=>canvas.toBlob(blob=>{
+        try{
+          navigator.clipboard.write([new ClipboardItem({'image/png':blob})])
+            .then(()=>toast('Copied to clipboard!'))
+            .catch(()=>toast('Copy blocked — use Download instead.'));
+        }catch(e){ toast('Copy not supported here — use Download.'); }
+      },'image/png'))
+      .catch(()=>toast('Render failed — try again.'))
+      .finally(()=>el.classList.remove('capturing'));
+  }
+
+  function shareCert(){
+    const text="I'm Seismic 101 certified 🔒 #SeismicCertified\n\nLearn the encrypted chain @SeismicSys — explainer & cert by @0xKreko";
+    const url='https://x.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(location.href);
+    window.open(url,'_blank','noopener,noreferrer');
+  }
+
+  /* ════════════════ wiring ════════════════ */
+  $('startQuizBtn').addEventListener('click',startQuiz);
+  $('certCloseBtn').addEventListener('click',closeOverlay);
+  $('submitQuizBtn').addEventListener('click',submitQuiz);
+  $('discordBtn').addEventListener('click',connectDiscord);
+  $('retryConnectBtn').addEventListener('click',connectDiscord);
+  $('downloadCertBtn').addEventListener('click',downloadCert);
+  $('copyCertBtn').addEventListener('click',copyCert);
+  $('shareCertBtn').addEventListener('click',shareCert);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeOverlay();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeOverlay();});
+  addEventListener('resize',()=>{if($('scr-cert').classList.contains('active'))placeFields();},{passive:true});
+
+  // expose a couple of hooks for local position-tuning / preview
+  window.__seismicCert={CERT_POS,placeFields,revealCertificate,
+    get set(){return currentSet;},
+    mock(nick,mag,score){currentUser={nick,detected:mag};sessionStorage.setItem('seismic101_score',String(score));openOverlay();revealCertificate();}};
+
+  /* OAuth return: only honor it if the user actually passed the exam first */
+  (function(){
+    const hash=new URLSearchParams(location.hash.slice(1));
+    const token=hash.get('access_token');
+    if(token){
+      if(sessionStorage.getItem('seismic101_pass')==='1'){handleCallback(token);}
+      else{history.replaceState(null,'',location.pathname);} // ignore stray tokens
+    }
+  })();
+})();
+</script>
+</body>
+</html>

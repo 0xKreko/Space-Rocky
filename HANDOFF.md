@@ -339,17 +339,26 @@ Belum dibangun. Ini spesifikasinya.
 
 **Aset banner akan dibuat Kreko dan diserahkan menyusul.**
 
-## Kabar baik: pipeline-nya sudah ada
+## Kabar baik: pipeline-nya sudah ada, dan sudah ikut di paket ini
 
-Project lama Kreko, `Web for Seismic/seismic-explained.html`, sudah punya alur yang **secara struktur identik**:
+Project lama Kreko punya alur yang **secara struktur identik** dengan yang kita butuhkan. Dua berkasnya sudah disalin ke sini supaya kamu tidak perlu mencarinya:
 
-- Discord OAuth (implicit flow), gating berdasarkan keanggotaan server Seismic, membaca role tertinggi sebagai tier
-- Artwork resolusi penuh dengan field teks di-overlay memakai konstanta persentase — jadi posisi field bisa digeser tanpa ekspor ulang gambar
-- Aksi keluaran: html2canvas → Download · Copy ke clipboard · **Share on X** dengan hashtag, tag `@SeismicSys`, kredit `@0xKreko`
+| Berkas | Isi |
+|---|---|
+| `docs/reference/seismic-explained.html` | Implementasi lengkapnya. Cari blok Discord OAuth dan konstanta `CERT_POS` |
+| `docs/reference/seismic-session-memory.md` | Catatan kerja: `CLIENT_ID`, `GUILD_ID`, daftar role Magnitude, konfigurasi redirect URI, dan posisi field sertifikat |
 
-Kredensial dan role ID tercatat di `Web for Seismic/_archive/2026-06-12-seismic-session-memory.md`.
+Yang sudah selesai di sana dan bisa langsung kamu pakai ulang:
 
-**Port pola ini, jangan bangun ulang.** Bagian tersulitnya (registrasi redirect OAuth, kuirks ekspor kanvas, format share X) sudah selesai di sana.
+- **Discord OAuth** (implicit flow), gating berdasarkan keanggotaan server Seismic, membaca role tertinggi sebagai tier
+- **Artwork + field dinamis** — teks di-overlay memakai konstanta persentase, jadi posisi field bisa digeser tanpa ekspor ulang gambar. Pola ini yang akan dipakai untuk menaruh nama & foto profil di banner
+- **Aksi keluaran** — html2canvas → Download · Copy ke clipboard (`ClipboardItem`) · **Share on X** dengan hashtag, tag `@SeismicSys`, kredit `@0xKreko`
+
+**Port pola ini, jangan bangun ulang.** Bagian tersulitnya — registrasi redirect URI di portal Discord, kuirks ekspor kanvas, format share X — sudah beres di sana.
+
+> **Soal ID Discord di berkas itu.** `CLIENT_ID` dan `GUILD_ID` memang tertulis apa adanya di dalam HTML. Itu bukan kebocoran: pada OAuth *implicit flow*, keduanya wajib terlihat di sisi klien dan bisa dibaca siapa pun yang membuka halamannya. Halaman itu sendiri sudah pernah tayang publik. Yang **tidak** boleh ikut ke mana pun adalah client secret — dan memang tidak ada di sini, karena alur ini tidak memakainya.
+>
+> Satu hal yang perlu dilakukan saat deploy: **daftarkan redirect URI produksi SpaceRocky** di Discord Developer Portal (OAuth2 → Redirects). Kalau tidak persis sama dengan URL yang dipakai, login akan gagal tanpa pesan yang jelas.
 
 ## Tingkat verifikasi
 
@@ -425,10 +434,9 @@ Diurutkan. Yang di atas memblokir yang di bawah.
 |---|---|
 | `Reference game Brawlstar (Win).mp4` | **133,8 MB — melebihi batas keras GitHub 100 MB per berkas** |
 | `Full gameplay Reference Game BrawlStar (Lose).mp4` | 28 MB, tidak perlu di git |
-| `Web for Seismic/` | **1,01 GB**, 912 MB di antaranya `node_modules` (20.232 berkas). Project terpisah |
-| `Seismic Brand Kit v2.zip` | 17,6 MB |
+| `Web for Seismic/` | **1,01 GB**, 912 MB di antaranya `node_modules` (20.232 berkas). Project terpisah, dan **tidak ikut di paket ini** |
 
-Semuanya tetap ada di zip, kecuali `node_modules`.
+> Dua berkas dari project lama itu yang benar-benar berguna — implementasi klaim dan catatan konfigurasinya — sudah **disalin ke `docs/reference/`** (total 80 KB), jadi kamu tidak perlu folder 1 GB-nya sama sekali. Lihat §8.
 
 ## Ukuran
 
@@ -455,6 +463,7 @@ Klik dua kali `docs/blackhole-mockup.html`. Selesai. Tidak butuh server.
 | `docs/blackhole-mockup.html` | Prototipe |
 | `docs/ref-frames/` | 10 frame kunci dari game referensi |
 | `docs/Assets/` | Aset jadi dari Kreko |
+| `docs/reference/` | Implementasi klaim dari project lama, untuk di-port (§8) |
 
 ---
 
