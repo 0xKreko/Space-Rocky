@@ -1,0 +1,33 @@
+# --- Video referensi -------------------------------------------------
+# "Reference game Brawlstar (Win).mp4" 133,8 MB — MELEBIHI batas keras
+# GitHub 100 MB per berkas. Keduanya dikirim lewat zip, bukan git.
+/Reference game Brawlstar (Win).mp4
+/Full gameplay Reference Game BrawlStar (Lose).mp4
+
+# --- Project lama, terpisah ------------------------------------------
+# 1,01 GB, 912 MB di antaranya node_modules (20.232 berkas).
+# Repo sendiri, jangan dicampur. Ada di zip untuk rujukan alur claim.
+/Web for Seismic/
+/Seismic Brand Kit v2.zip
+
+# --- Node / build ----------------------------------------------------
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+.env
+.env.local
+
+# --- OS / editor -----------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+*.tmp.*
+~$*
+.vscode/
+.idea/
+
+# --- Netlify ---------------------------------------------------------
+.netlify/
