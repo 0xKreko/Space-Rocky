@@ -49,6 +49,24 @@ head_extra = f'''<meta charset="utf-8">
 src = src.replace('<title>SpaceRocky — Pixel Prototype</title>',
                   '<title>SpaceRocky</title>\n' + head_extra, 1)
 
+# ------------------------------------------------- 2b. buang prosa dari DOM
+# Menyembunyikan lewat CSS sudah cukup secara tampilan, tapi teksnya masih
+# terbaca lewat View Source: catatan pengembangan berbahasa Indonesia, nama
+# Kreko, dan id trek katalog. Elemen di bawah ini TIDAK punya id yang dipegang
+# skrip game, jadi aman dibuang seluruhnya. Yang punya id (.statrow, .meter,
+# .actions) tetap tinggal dan cukup disembunyikan.
+_before_len = len(src)
+for _pat in (r'\n\s*<header>.*?</header>',
+             r'\n\s*<p class="note".*?</p>',
+             r'\n\s*<div class="tw">.*?</table></div>',
+             r'\n\s*<footer>.*?</footer>'):
+    src = re.sub(_pat, '', src, flags=re.S)
+print(f'  prosa dokumentasi dibuang dari DOM: {_before_len - len(src)} char')
+
+# Placeholder kolom uji avatar adalah satu-satunya teks Indonesia yang tersisa
+# di DOM. Elemennya tetap ada (skrip memegang id-nya), teksnya saja dikosongkan.
+src = re.sub(r'placeholder="Tempel URL[^"]*"', 'placeholder=""', src)
+
 # ---------------------------------------------------------------- 3. CSS produksi
 prod_css = '''
   /* ---------- lapisan produksi ----------
