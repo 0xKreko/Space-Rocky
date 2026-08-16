@@ -1,7 +1,7 @@
 # SpaceRocky — Serah Terima Sesi
 
 **Tempel seluruh berkas ini sebagai pesan pertama di sesi baru.**
-Terakhir diperbarui: 16 Agustus 2026
+Terakhir diperbarui: 16 Agustus 2026 (§9 ditambahkan — lihat bagian paling bawah untuk yang terbaru)
 
 ---
 
@@ -52,13 +52,18 @@ Prototipe **jalan penuh dan terverifikasi**: bisa menang dan kalah, 35 sprite, m
 
 | | |
 |---|---|
-| Kapal | 40×21 px · thrust 500 · drag 3,0 · angin kiri 40 · miring ±17° |
+| Kapal | **54×28 px** · hitbox r14 · thrust 500 · drag 3,0 · angin kiri 40 · miring ±17° |
 | Nyawa | 12 segmen · kebal 0,9 dtk setelah kena |
 | Rift | inti 13 · titik tanpa balik 36 · tepi sumur 78 · hanyut 21 px/dtk · maks 3 |
 | Batu | kecil r5/2hit/45% · sedang r8/4hit/35% · besar r13/7hit/20% |
 | Musuh kecil | 3 nyawa, cepat, **tidak menembak**, 120 poin |
 | Musuh sedang | 5 nyawa, lambat, menembak, 250 poin |
-| Menang | 12 kill · bonus lambung 50/segmen |
+| **Boss** | 40 nyawa · **84×60 px** · r28 · tahan di x350 · ayun y 50–220 @38 px/dtk · 1.500 poin |
+| **Peringatan boss** | 2,4 dtk · `THE RIFT SENDS ITS KEEPER` · font piksel skala 2× |
+| **Gerbang mulai** | segitiga + `PRESS ANYWHERE TO WAKE THE RIFT` (berkedip 0,52 dtk) |
+| Volume | BGM **0,20** · chiptune cadangan 0,26 — diturunkan dari 0,42/0,55 karena menutupi SFX |
+| **Peluru boss** | damage **3 segmen** (4× kena = mati) · r7 · 118 px/dtk · telegraf 0,55 dtk · jeda 1,5–2,6 dtk |
+| Menang | 12 kill **lalu bunuh boss** · bonus lambung 50/segmen |
 | Drop kapsul | 18% + jarak min 3 kill + jaminan 6 kill → **2,75 kapsul/ronde** terukur |
 
 ### Tiga senjata
@@ -69,13 +74,22 @@ Prototipe **jalan penuh dan terverifikasi**: bisa menang dan kalah, 35 sprite, m
 | 1 | Shotgun | 5 pelet menyebar | normal | `bfx` | 14 |
 | 2 | Missile | **roket pengejar** (3,6 rad/dtk) | dengan peluncur | `rfx` | 10 |
 
-Moncong dibaca dari kanvas bersama aset: blaster di **+16,5, +5,6** (laras bawah), roket di **+19,7, −7,8** (peluncur atas).
+Moncong ikut skala kapal 1,35×: blaster di **+22,3, +7,6** (laras bawah), roket di **+26,6, −10,5** (peluncur atas).
+
+**Sorotan senjata baru.** Setiap `equip()` menyalakan `player.newW=1,25 dtk`. Yang berkedip adalah **piksel senjatanya sendiri**: siluet putih sprite kapal digambar ulang tapi di-`clip()` ke kotak `hl` milik senjata itu, jadi hanya laras/peluncur yang menyala — badan kapal tidak ikut. Ikut miring bersama kapal.
+
+| Senjata | Kotak `hl` (koordinat lokal kapal) |
+|---|---|
+| Turret & Shotgun | `{x:12, y:2, w:15, h:9}` — laras depan-bawah |
+| Missile | `{x:6, y:-15, w:24, h:11}` — peluncur di punggung |
+
+Versi pertama memakai kurung sudut di sekeliling senjata dan ditolak Kreko — yang diminta memang senjatanya yang berkedip, bukan penanda di sekitarnya. Versi kedua kotaknya kebesaran dan menelan hidung kapal; angka di tabel itu hasil perapatan.
 
 ### Arsitektur
 
 Satu berkas HTML, nol dependensi. Buka langsung di browser. Sprite ditanam sebagai data URI base64. Audio disintesis Web Audio + satu MP3 katalog. Loop rAF dengan watchdog: kalau halaman terlihat tapi tak ada frame >400 ms, loop dinyalakan ulang.
 
-**Hook diagnosa** `window.__*` di dekat bagian bawah skrip: `__state __step __equip __aim __heal __place __spr __shots __mus __weapState __begin __shell __enterShell __exitShell __evalOrient`. Semua angka "terukur" di dokumen berasal dari sini. **Buang saat build produksi.**
+**Hook diagnosa** `window.__*` di dekat bagian bawah skrip: `__state __step __equip __aim __heal __place __spr __shots __mus __weapState __begin __shell __enterShell __exitShell __evalOrient __boss __summonBoss`. Semua angka "terukur" di dokumen berasal dari sini. **Buang saat build produksi.**
 
 **Cangkang layar penuh.** Tombol *Mainkan layar penuh* mengangkat `.stage` jadi lapisan tetap yang mengisi viewport; halaman dokumentasi tetap utuh di belakangnya, dan Esc atau tombol ✕ mengembalikannya. Ukuran kanvas dihitung penuh di CSS — `width:min(100dvw − safe-area, (100dvh − safe-area) × 16/9)` — jadi tidak ada perhitungan tata letak di JS. Jangan diganti `max-height:100%`: di dalam grid dengan baris auto, persentase itu tidak mengikat dan kanvas jadi lebih tinggi dari layar (terukur: 457 px di viewport 400 px).
 
@@ -86,7 +100,8 @@ Satu berkas HTML, nol dependensi. Buka langsung di browser. Sprite ditanam sebag
 ```
 docs/Assets/
 ├─ background/   2 nebula + 2 video (satu nebula sudah tertanam)
-├─ enemies/      small.gif · medium.gif
+├─ enemies/      small.gif · medium.gif · boss.gif
+├─ sfx/          tembakan-perbandingan.mp3 + kandidat HeyGen (arsip; yang dipakai opsi B, disintesis)
 ├─ endscreens/   win-source.jpg/.mp4 · lose-source.jpg/.mp4 (mentah, aset final ada di HTML)
 └─ music/        bgm_001..006.mp3 (preview untuk dipilih)
 Seismic Game.rar (root) — kapal, meteor, blaster, roket
@@ -94,7 +109,15 @@ Seismic Game.rar (root) — kapal, meteor, blaster, roket
 
 **Sudah dipasang:** kapal 3 frame + varian peluncur roket · meteor 3 kelas × 3 frame · blaster · roket · kilatan moncong · dua musuh × 3 frame · latar nebula · **key art menang & kalah + video boomerang loop** (§5).
 
-**Masih digambar kode:** rift, kapsul power-up, ledakan, seluruh HUD, joystick, tombol tembak, font angka.
+**Masih digambar kode:** rift, kapsul power-up, ledakan, seluruh HUD, joystick, tombol tembak, font piksel.
+
+**Font piksel sekarang punya A–Z lengkap** plus `!` dan `-`, `drawText()` menerima parameter skala, dan **lebarnya variabel**.
+
+> ⚠️ `W` dan `M` sengaja **5 piksel**, sisanya tetap 3. Pada 3 piksel W tidak bisa dibedakan dari H — terukur di layar: kata pertama yang dibaca pemain, `WAKE`, terbaca `HAKE`; versi meruncing malah terbaca `VAKE`. Karena semua huruf lama tetap 3 px, jarak angka skor tidak berubah sedikit pun. Dipakai overlay peringatan boss, dan siap dipakai Intro Guide tanpa perlu font DOM sama sekali.
+
+**Kapal diperbesar 40×21 → 54×28 (1,35×)** atas permintaan Kreko supaya lebih terlihat di HP. Sumber aslinya di `Seismic Game.rar` **tidak bisa diekstrak** (tidak ada unrar/7z di mesin ini), jadi dinaikkan dari PNG 40 px lewat dua tahap: **EPX/Scale2x ke 2×** (algoritma khusus pixel art, tepi diagonal utuh) lalu **LANCZOS turun ke 54** — mengecilkan dari gambar besar jauh lebih tajam daripada membesarkan langsung. Kalau nanti sumber RAR-nya bisa dibuka, ulangi dari sana.
+
+> ⚠️ Membesarkan kapal ikut menggeser lima angka lain: hitbox `PLR_R` 11→14, batas dinding 21/12→28/16, jangkar ekor thruster −20→−27, radius pungut kapsul 20→24, dan kedua titik moncong. Kalau ukuran kapal diubah lagi, kelimanya harus ikut — kalau tidak, kapal akan terlihat menembus batu tanpa kena.
 
 **Catatan pemrosesan aset** — semua aset digambar dalam kanvas bersama 1024×622, jadi posisinya bermakna. Skala global `G = 40/725`. GIF musuh tidak punya transparansi — latarnya dihapus dengan **flood fill dari tepi**, bukan color key (kalau color key, mata putih karakter ikut berlubang). GIF 36 frame sebenarnya cuma **3 pose**; sisanya pengulangan.
 
@@ -116,7 +139,43 @@ Halaman naik ke **1,46 MB** — masih jauh di bawah 5 MB.
 
 > ⚠️ **Verifikasi terakhir tidak lewat browser langsung** — pane browser menolak `file://` di sesi ini. Divalidasi lewat: `node --check` pada blok script, round-trip decode base64→berkas→`ffprobe`+dekode penuh (bukti tidak korup), dan pencocokan visual manual (bukti gambar tidak tertukar menang/kalah). **Uji manual di browser sungguhan tetap perlu** — terutama autoplay video di iOS Safari/in-app browser X.
 
-**Musik.** Enam kandidat sudah di-resolve dari katalog HeyGen ke `docs/Assets/music/`. `bgm_001` yang terpasang sekarang. **Menunggu Kreko memilih.**
+**Musik — SELESAI (16 Agustus 2026). Kreko memilih `bgm_005`, sudah terpasang.**
+
+Trek: HeyGen `74372fe17b1c467f8d78d32773e13a06` ("Upbeat high-tech electronic synthwave, clean loop, cyber-tech vibe"). Diverifikasi ulang ke katalog — berkas lokal **bit-identik** dengan sumbernya (SHA256 sama) dan katalognya juga 35 dtk, jadi tidak ada versi lebih panjang.
+
+Pembedahannya:
+
+| | |
+|---|---|
+| Tempo | **110,000 BPM tepat** (NCC gelombang pada periode 8 bar = 17,4546 dtk) |
+| Struktur | **16 bar**, dua paruh 8-bar yang mirip (kemiripan spektral 0,893); bar 9–16 sedikit lebih keras |
+| Energi | rata sekali — RMS per bar cuma berayun −15,8…−14,6 dB. Tanpa fade masuk/keluar |
+| Panjang musikal | **34,908345 dtk** (1.539.458 sampel @44,1k) |
+| Sisa berkas | 91 ms ekor reverb — **inilah penyebab loop mentah terdengar tersendat** |
+
+Cara memasangnya (kalau nanti ganti trek, ulangi langkah ini):
+1. Potong ke panjang musikal, bukan panjang berkas.
+2. **Bungkus ekornya balik ke kepala** (ekor reverb ditumpuk ke awal) supaya gaung bar terakhir tidak terpotong.
+3. Sambung dengan **crossfade 6 ms** — diukur, bukan ditebak: 3 ms masih menyisakan lompatan, 15 ms ke atas mulai melumerkan transien downbeat.
+4. MP3 96k → base64 → ganti `BGM_B64`, dan setel `BGM_LOOP` ke panjang musikalnya.
+
+Mutu sambungan diukur sebagai jarak log-spektral menyeberangi titik sambung, dibandingkan dengan batas bar biasa **di dalam** trek (patokan "wajar"):
+
+| Cara | Sambungan | Batas bar dalam | Putusan |
+|---|---|---|---|
+| Loop seluruh berkas 35,000 dtk (cara lama) | **4,042** | rata 2,273 · terburuk 3,384 | lebih menonjol dari batas bar mana pun → terdengar |
+| 16 bar + ekor dibungkus + crossfade 6 ms | **0,991** | rata 2,273 | lebih halus dari batas bar biasa |
+| Setelah dikompresi MP3 96k | **1,462** | rata 2,370 · **terhalus 1,563** | masih lebih halus dari batas bar paling halus |
+
+Lompatan sampel di sambungan 0,0089 (≈ −41 dBFS) setelah MP3. Loop 8-bar juga diuji (1,183) tapi ditolak: menghilangkan variasi bar 9–16 dan cuma menghemat 210 KB.
+
+**Jebakan gapless MP3.** Encoder MP3 menambah delay di awal dan padding di akhir; kalau decoder mengabaikan tag LAME, `loop=true` akan memutar hening itu tiap siklus. **Terukur di Chromium: padding 0 sampel**, jadi aman. Tetap dipasang pengaman di `bgmPlay()` — kalau `bgmBuf.duration` melebihi `BGM_LOOP`, daerah loop dikunci ke panjang musikal dan awalnya dicari dari sampel nyaring pertama.
+
+**Catatan resampling.** `AudioContext` perangkat berjalan di **48 kHz**, jadi `decodeAudioData` me-resample dari 44,1k. Panjang loop bergeser **−0,5 sampel (−12 µs)** — tidak terdengar, dan pengaman di atas sengaja bertoleransi 2 ms supaya tidak salah menyala karenanya.
+
+Berkas hasil: `docs/Assets/music/bgm_005_loop.mp3` (410 KB) + `bgm_005_loop_x2_preview.mp3` (dua siklus, untuk menguji telinga di detik 34,9). Halaman naik ke **1,65 MB**.
+
+<details><summary>Enam kandidat awal (arsip)</summary>
 
 | Track | Durasi | RMS | Sebaran | Catatan |
 |---|---|---|---|---|
@@ -127,7 +186,33 @@ Halaman naik ke **1,46 MB** — masih jauh di bawah 5 MB.
 | bgm_005 | 35s | −15,0 dB | 5,8 dB | panjang + keras |
 | bgm_006 | 30s | −12,9 dB | 3,8 dB | keras & rata |
 
-Cara memasang track pilihan: crossfade 0,5 dtk (ekor dilebur ke kepala) → MP3 96k → base64 → ganti `BGM_B64`. Diputar lewat `AudioBufferSourceNode` supaya loop tanpa jeda; chiptune sintesis tetap jadi cadangan kalau decode gagal.
+</details>
+
+Diputar lewat `AudioBufferSourceNode` supaya loop tanpa jeda; chiptune sintesis tetap jadi cadangan kalau decode gagal.
+
+**SFX tembakan — katalog HeyGen tidak punya yang 8-bit. Menunggu pilihan Kreko.**
+
+Disisir dengan 10 kueri (`8-bit`, `chiptune`, `arcade`, `laser gun shot`, `pew pew blaster`, `square wave blip`, dll). Katalog `sound_effects` HeyGen ternyata pustaka **sinematik/foley** — isinya whoosh, impact, sub-bass, riser. Skor tertinggi untuk kueri retro cuma 0,70 dan deskripsinya "bloop"/"boing"/"whoosh".
+
+Kandidat terbaik diunduh lalu diukur rasio harmonik ganjil/genap (penanda gelombang kotak = watak 8-bit):
+
+| Kandidat | Panjang | Sapuan | Ganjil/genap | Putusan |
+|---|---|---|---|---|
+| `af9279e3` | 144 ms | 1300→650 Hz (turun) | 0,95 | bentuk pas, **timbre bukan kotak** |
+| `c803096f` | 240 ms | 750→100 Hz (turun) | 0,37 | sinus, lembut |
+| `32612507` | 1,58 dtk | 375→583 Hz (naik) | **4,80** | benar-benar kotak, tapi **terlalu panjang** dan naik — itu bunyi power-up, bukan tembakan |
+
+**Temuan yang menentukan:** suara tembakan yang sudah ada di game (`tone(880,620,.055,'square',.05)`) rasio ganjil/genapnya **13,63** — jauh lebih otentik 8-bit daripada apa pun di katalog itu, dan panjangnya 55 ms, pas untuk cooldown 0,14 dtk. Membeli aset dari katalog itu justru menurunkan mutu sekaligus menambah byte.
+
+Dua usulan pengganti sudah dirender untuk dibandingkan (`docs/Assets/sfx/tembakan-perbandingan.mp3`, urutan A sekarang · B chiptune pew · C arcade blip · D kandidat HeyGen), tiap opsi dibunyikan 4× di tempo tembak asli:
+- **B "chiptune pew"** — sapuan 1450→420 Hz + oktaf atas + klik pemantik, 75 ms
+- **C "arcade blip"** — dua nada bertingkat gaya NES (1180 Hz lalu 760→300 Hz), 80 ms, ganjil/genap 13,54
+
+**Kreko memilih B "chiptune pew" — sudah terpasang** sebagai bunyi Turret (16 Agustus 2026):
+`tone(1450,420,.075,'square',.085)` + `tone(2900,840,.045,'square',.030)` + `noise(.018,.045,3200,1200)`.
+Shotgun dan Missile **tetap memakai bunyinya sendiri** — tiga senjata harus terdengar berbeda.
+
+Tetap **nol berkas** (disintesis Web Audio), jadi tidak menambah satu byte pun ke bundle. Kandidat HeyGen tidak dipakai sama sekali.
 
 ---
 
@@ -159,6 +244,14 @@ Pengamannya ada di `setAvatar()`: `crossOrigin='anonymous'` + `onerror` jatuh ke
 
 **`setPointerCapture` bisa melempar** dan menjatuhkan seluruh handler input. Sudah dibungkus try/catch — jangan dilepas.
 
+**Spasi berhenti menembak — dilaporkan Kreko 16 Agustus, tidak berhasil direproduksi.** Diuji dengan event papan ketik nyata pada empat kondisi fokus (tanpa fokus, tombol *Ulangi*, tombol *Mainkan layar penuh*, kolom URL avatar) — **keempatnya menembak**, jumlah peluru naik tiap kali. Jadi logikanya utuh; tersangkanya lingkungan.
+
+Dua pengerasan tetap dipasang karena keduanya memperbaiki kelas masalah yang nyata:
+- **Tombol melepas fokusnya sendiri** sesudah diklik (`blur()`) dan mengembalikannya ke `#stage` yang sekarang punya `tabindex="-1"`. Tanpa ini, tombol yang baru diklik memegang fokus papan ketik dan spasi berikutnya berisiko "menekan tombol itu lagi" — mis. spasi sesudah *Play Again* me-restart ronde alih-alih menembak.
+- **Spasi juga di-`preventDefault()` pada `keyup`**, bukan cuma `keydown`. Elemen `<button>` diaktifkan pada keyup, dan perilaku ini berbeda antar browser.
+
+Sisa tersangka yang belum bisa saya uji: **iframe artifact** — event papan ketik hanya sampai ke halaman kalau iframe-nya sedang fokus, dan host bisa menahan spasi untuk gulir. Kalau masih terjadi, yang perlu diketahui: gagalnya di artifact claude.ai atau di berkas lokal, dan sebelum atau sesudah menekan tombol apa pun.
+
 **CLI HeyGen tidak mendukung Windows.** Terpasang di **WSL Ubuntu** di `~/.local/bin/heygen` (v0.7.0, OAuth aktif sampai 25 Agustus, akun jonas.anderg@gmail.com, paket free). Node juga dipasang user-level di `~/.local/bin` di dalam WSL. Jalankan resolve dari dalam WSL dengan `--project /mnt/c/...`.
 
 **Pane browser sering menolak muatan `file://`** di sesi panjang. Kalau kena, validasi lewat `node --check` pada blok script + pemeriksaan tabel sprite, lalu publish artifact dan minta Kreko yang menguji.
@@ -169,14 +262,20 @@ Pengamannya ada di `setAvatar()`: `crossOrigin='anonymous'` + `onerror` jatuh ke
 
 **Segera** — begitu aset dari Kreko datang:
 1. Pasang gambar layar menang & kalah, dengan teks dan tombol digambar di kode
-2. Ganti BGM ke track pilihan Kreko
+2. ~~Ganti BGM ke track pilihan Kreko~~ — **selesai 16 Agustus 2026**, `bgm_005` terpasang sebagai loop 16 bar. Lihat §5
 
 **Belum ada, sudah direncanakan:**
 3. **Intro Guide** — wajib. Harus mengajarkan tiga aturan yang kalau ditemukan lewat kematian akan terasa curang: rift mati seketika · tembakan tak bisa ditahan · kapsul senjata sementara
 4. ~~Overlay rotasi landscape~~ — **selesai 16 Agustus 2026** bersama cangkang layar penuh (tombol *Mainkan layar penuh*). **Belum diuji di HP nyata** — itu bagian Kreko
 5. ~~Uji CORS avatar Discord~~ — **selesai 16 Agustus 2026, lolos.** Lihat §6
 6. Musuh kecil keluar dari rift (sekarang rift cuma bahaya, belum spawner)
-7. Boss kapal perang
+7. ~~Boss kapal perang~~ — **selesai 16 Agustus 2026.** Gurita alien mengendarai kapal perang (`boss.gif`, 3 pose dari 36 frame, 104×74 px). Muncul setelah 12 kill **dan** layar bersih dari musuh biasa; sejak itu dialah satu-satunya syarat menang.
+
+   **Tembakan boss dibuat beda kelas, bukan sekadar lebih banyak:** damage **3 segmen** (musuh biasa 1) — empat kali kena = mati dari lambung penuh — peluru r7 dengan inti terang + cincin gelap + ekor bara supaya tak pernah tertukar dengan peluru merah kecil. Tapi lajunya justru **lebih lambat** (118 vs 143 px/dtk) dan didahului **telegraf 0,55 dtk** berupa pendar yang membesar di ujung laras. Itu bukan kelalaian: peluru yang besar dan menyakitkan harus bisa dibaca dulu, prinsip yang sama seperti piringan akresi rift.
+
+   **Terukur:** boss masuk layar 3,86 dtk setelah dipanggil · 3 kali kena peluru boss = 3 penurunan bernilai tepat 3 (tidak ada sumber damage lain di game yang bernilai 3) · boss mati dalam **6,9 dtk** ketukan sempurna memakai Turret dasar (itu batas bawah; sambil menghindar realistisnya 12–20 dtk) · skor akhir 3.650 pada uji menang.
+
+   **Jebakan tata letak yang sudah diperbaiki:** posisi tahan pertama (mepet tepi kanan) membuat badan boss menindih tombol tembak — jempol pemain menutupi hal yang justru harus dilihat. Sekarang tepi kanan sprite di **402**, tombol tembak mulai **403**. Kalau ukuran sprite boss diubah, angka itu harus dihitung ulang.
 8. Struktur gelombang bertahap (sekarang spawn datar)
 9. Fitur klaim banner — pipeline sudah ada di `docs/reference/seismic-explained.html`, tinggal di-port. Aset banner menyusul dari Kreko
 10. Deploy Netlify + uji lintas device
@@ -195,3 +294,56 @@ Pengamannya ada di `setAvatar()`: `crossOrigin='anonymous'` + `onerror` jatuh ke
   - **Publish artifact bisa gagal dengan pesan konflik** ("another session published a newer version"). Itu bukan error — jangan `force:true` secara refleks. WebFetch URL artifact-nya dulu, baca apa yang berubah, gabungkan, baru publish ulang.
   - **Edit ke `blackhole-mockup.html` dengan cara *cari-ganti* string spesifik (regex/replace), bukan menimpa seluruh berkas.** Itu yang menyelamatkan sesi ini — perubahan sesi lain otomatis ikut terbawa karena tidak pernah ditimpa penuh. Menulis ulang seluruh berkas dari memori/draft akan **menghapus pekerjaan sesi lain tanpa disadari**.
   - Sebelum publish, `grep -c` beberapa ID/fungsi kunci di berkas final untuk memastikan tidak ada yang dobel (tanda edit bentrok) dan tidak ada yang hilang (tanda tertimpa).
+
+   **Revisi 16 Agustus setelah Kreko menguji sendiri.** Duelnya terasa terlalu mudah dengan senjata dasar. Penyebabnya bukan nyawa kurang banyak — boss lama **diam di satu tempat** dan mengayun cuma 15 px/dtk, jadi pemain tinggal sejajar lalu menahan tempo tembak. Tiga hal digeser:
+   - sprite **104→84 px** (sasaran mengecil, r34→28) — ini yang diminta Kreko
+   - ayun vertikal **15→38 px/dtk** — tidak lagi sasaran diam
+   - jeda tembak **2,0–3,3 → 1,5–2,6 dtk**
+
+   Hasilnya terukur, memakai Turret dasar dan ketukan sempurna:
+
+   | Skenario | Sebelum | Sesudah |
+   |---|---|---|
+   | Kapal melacak ketinggian boss sempurna | 6,91 dtk | **10,75 dtk** |
+   | Kapal diam di tengah (mendekati main sungguhan) | — | **17,81 dtk** |
+
+   Selisih 10,75 vs 17,81 itu intinya: sekarang ayunan boss **benar-benar berbiaya**. Sebelumnya sway hampir tidak berpengaruh. Kedua skenario tetap bisa menang, jadi bukan jadi mustahil.
+
+   **Peringatan sebelum boss datang** — `THE RIFT SENDS ITS KEEPER`, 2,4 dtk (terukur tepat 2,40), pita merah menyapu masuk + panah di kedua tepi. Teksnya meneruskan lore layar akhir yang memperlakukan rift sebagai sesuatu yang hidup, bukan `BOSS INCOMING` generik.
+
+   > ⚠️ Ini **melanggar aturan terkunci "nol teks di area main"**, atas permintaan Kreko. Kompromi yang saya ambil: digambar dengan font piksel 3×5 yang sama seperti popup skor — pengecualian yang memang sudah disetujui — bukan overlay DOM, supaya tidak ada huruf bergaya lain yang menabrak tampilan piksel.
+
+---
+
+## 9 · Ringkasan sesi ini (16 Agustus 2026) — dari permintaan handoff pertama sampai sekarang
+
+Sesi sebelumnya berhenti tepat setelah §5–§8 di atas ditulis (musik `bgm_005`, boss, SFX chiptune). Sesi ini melanjutkan dari titik itu. Ringkas per topik:
+
+**Senjata — dibetulkan.** `Missile` sebelumnya cuma nama, perilakunya masih blaster biasa dan tidak homing. Dibangun ulang jadi entri `WEAPONS[2]` sungguhan: peluru `homing:1`, tiap frame mencari `foes[]` terdekat dan membelokkan `vx/vy` sampai `HOMING_TURN=3,6 rad/dtk`, sesekali menyemburkan partikel asap lewat `burst()`. Kilatan moncong (`bfx`/`rfx`) ternyata **sudah terpasang** — laporan "belum terpasang" itu masalah ukuran (sekecil 1×1 px), bukan wiring yang hilang; diperbesar 4×. Peluru blaster juga diperbesar (2,5×) — sebelumnya cuma 7×2 px, 0,7% tinggi layar, jadi terasa seperti "tidak pakai aset" padahal aset dan hook `__spr()` sudah membuktikan ke-29 sprite termuat sempurna.
+
+**Musuh kecil — dibalans ulang.** Permintaan Kreko: jangan mati sekali kena. `FOES.s.hp` **1→3** (musuh sedang tetap 5). Tabel di §3 sudah mencerminkan ini.
+
+**Layar menang & kalah — gambar + video terpasang, lihat §5 di atas** (sudah ditulis sesi sebelumnya, masih berlaku, belum ada perubahan lanjutan sesi ini).
+
+**Video intro Grok — dibuatkan spesifikasi lengkap, bukan untuk ditanam ke game.** Permintaan Kreko: dashboard/prompt untuk Grok bikin video intro bergaya pixel seperti game, pakai referensi lukisan Rocky (golem batu raksasa). Dibuat dua berkas baru:
+- `docs/04-INTRO-VIDEO.md` — pembacaan brief (pixel-art rendering + desain golem dipertahankan, bukan direduksi jadi blob generik), Style Key (palet 8 warna game persis), blok identitas Rocky, dan **4 shot @±6 detik** (Ancaman → Ignition → Peluncuran → Ke Medan Tempur) karena video Grok sebelumnya (win/lose) selalu mentok ±6 detik per generate — dipecah supaya kalau satu shot meleset, tidak perlu ulang semua.
+- `docs/intro-dashboard.html` — dashboard interaktif, tiap shot punya tombol salin prompt (Style+Rocky+Shot digabung otomatis), termasuk gambar referensi kapal tertanam untuk Shot 2. Dipublikasikan sebagai artifact terpisah (bukan bagian dari game).
+- `docs/Assets/reference/ship-ref-12x.png` dan `ship-missile-ref-12x.png` — kapal & varian peluncur roket diekstrak dari sprite game, diperbesar 12× (nearest-neighbor), supaya Kreko punya berkas gambar sungguhan untuk dilampirkan ke Grok (bukan cuma deskripsi teks).
+- ⚠️ Video intro ini **tidak kena anggaran 5 MB** — dipakai di luar bundle (host terpisah / materi teaser X), bukan pengganti Intro Guide teks/ikon yang masih di daftar kerja (§7 no. 3).
+
+**Dua video Grok yang sudah di-download Kreko — dirapikan ke `docs/Assets/intro/`.** Sebelumnya duduk lepas di root folder (`video ancaman.mp4`, `video peluncuran.mp4`):
+- `shot1-ancaman.mp4` (752×416, 6,04 dtk) — dipindah apa adanya.
+- `shot3-peluncuran-full.mp4` (752×416, 6,04 dtk) — disimpan sebagai arsip mentah. Isinya ternyata **dua bagian**: key-art golem diam (0–~2,9 dtk) lalu baru shot peluncuran kapal sungguhan (~3,0–6,04 dtk, berakhir kilatan putih).
+- `shot3-peluncuran-cropped.mp4` (3,04 dtk, 848 KB) — **berkas siap pakai**, dipotong tepat di detik 3,0 sesuai permintaan Kreko (`ffmpeg -ss 3.0 ... -crf 18`), diverifikasi lewat decode penuh + inspeksi frame pertama: dibuka langsung di kapal yang meluncur dengan mata Rocky menyala di kokpit — persis "bagian rocky meluncur" yang diminta.
+- Root folder sudah bersih dari video lepas; yang tersisa di root cuma dua rekaman referensi game asli (Win/Lose Brawl Stars).
+
+**Insiden sesi paralel — terjadi 2×, ditangani sesuai §8.**
+1. Konflik publish artifact intro-dashboard ("another session published a newer version") — diselesaikan dengan WebFetch versi live, bandingkan penanda fitur, `grep -c` untuk pastikan tidak ada yang dobel/hilang, baru publish ulang dengan `force:true` sebagai merge yang beralasan, bukan timpa buta.
+2. `git status` menunjukkan perubahan besar yang bukan buatan sesi ini: boss musuh, pemilihan `bgm_005`, kandidat SFX baru. **Tidak dikomit** sampai Kreko eksplisit minta ("lakukan commit") — sesuai aturan kerja §8. Setelah izin didapat, semua perubahan itu ikut dikomit di commit sesi ini (lihat pesan commit) karena sudah terverifikasi cocok dengan yang didokumentasikan di §3–§5.
+
+**Diuji di HP sungguhan — dikonfirmasi Kreko aman.** ("sudah saya tes di HP, gamenya sudah aman.") Ini konfirmasi manual pertama di perangkat nyata sepanjang proyek; sebelumnya semua verifikasi lewat `node --check`, hook `__*`, dan inspeksi visual berkas karena pane browser menolak `file://` sepanjang sesi.
+
+**Belum dikerjakan / masih terbuka:**
+- `boss.rar`, `middle.rar`, `small.rar` di root — arsip mentah dari sesi paralel, belum ditinjau sesi ini. `boss.gif` sudah ada di `docs/Assets/enemies/` dan sudah terpasang (§3/§7), jadi kemungkinan `boss.rar` cuma sumber mentahnya. `middle.rar`/`small.rar` belum jelas isinya beda dari sprite musuh sedang/kecil yang sudah terpasang — perlu ditinjau sesi berikutnya sebelum diekstrak/dihapus.
+- Teks flavor layar kalah (`THE RIFT KEEPS WHAT IT TAKES`) masih pilihan Claude, belum dikonfirmasi Kreko — lihat §5.
+- Intro Guide teks/ikon (§7 no. 3) masih belum dikerjakan — video intro Grok ini pelengkap, bukan pengganti.

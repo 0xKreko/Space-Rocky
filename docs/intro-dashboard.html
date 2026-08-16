@@ -1,0 +1,291 @@
+<title>Ignition Sequence</title>
+<style>
+  :root{
+    --void:#070405; --panel:#140D11; --panel-hi:#1E141A; --line:#2E2028;
+    --plum:#825A6D; --plum-l:#9E8B92; --plum-d:#5A3D49;
+    --gold:#E9C46A; --crimson:#C0302A; --text:#ECECEC; --dim:#8A8087;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{background:var(--void)}
+  body{
+    margin:0;color:var(--text);font-family:var(--mono);font-size:14px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;
+  }
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:1;max-width:840px;margin:0 auto;padding:36px 20px 80px;display:flex;flex-direction:column;gap:28px}
+
+  /* ---- header : terminal boot framing ---- */
+  header{border:1px solid var(--line);border-radius:3px;background:var(--panel);padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+  .bootline{font-size:11px;color:var(--plum-l);letter-spacing:.02em;display:flex;gap:8px;align-items:baseline}
+  .bootline .p{color:var(--dim)}
+  .caret{display:inline-block;width:7px;height:14px;background:var(--gold);vertical-align:-2px;animation:blink 1.1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  h1{margin:6px 0 0;font-size:clamp(26px,5.4vw,42px);font-weight:700;letter-spacing:-.01em;text-wrap:balance;line-height:1.05}
+  h1 .dim{color:var(--dim);font-weight:500}
+  .lede{margin:2px 0 0;color:var(--dim);max-width:64ch;font-size:13px}
+  .lede b{color:var(--text);font-weight:700}
+  .lede code{color:var(--gold);font-weight:600}
+
+  /* ---- timeline ---- */
+  .timeline{display:flex;flex-direction:column;gap:6px}
+  .timelabel{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .timelabel span:last-child{font-variant-numeric:tabular-nums}
+  .segs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;height:8px}
+  .seg{background:var(--plum-d);border-radius:1px;position:relative;overflow:hidden}
+  .seg i{position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;animation:fillseg 1.8s ease-out forwards}
+  .seg:nth-child(1) i{animation-delay:.05s}
+  .seg:nth-child(2) i{animation-delay:.35s}
+  .seg:nth-child(3) i{animation-delay:.65s}
+  .seg:nth-child(4) i{animation-delay:.95s}
+  @keyframes fillseg{to{transform:scaleX(1)}}
+
+  /* ---- reusable blocks ---- */
+  .reuseGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:620px){ .reuseGrid{grid-template-columns:1fr} }
+  .reuseCard{border:1px dashed var(--plum-d);border-radius:3px;background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .reuseCard .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .rname{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .rnote{font-size:11.5px;color:var(--dim);line-height:1.5}
+  .rbody{font-size:11.5px;color:var(--plum-l);white-space:pre-wrap;max-height:70px;overflow:hidden;position:relative;font-family:var(--mono)}
+  .rbody::after{content:'';position:absolute;left:0;right:0;bottom:0;height:24px;background:linear-gradient(transparent,var(--panel))}
+
+  /* ---- shot cards ---- */
+  .shots{display:flex;flex-direction:column;gap:14px}
+  .shot{border:1px solid var(--line);border-radius:3px;background:var(--panel);overflow:hidden}
+  .shead{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .snum{font-size:11px;font-weight:700;color:var(--void);background:var(--gold);width:24px;height:24px;border-radius:2px;display:grid;place-items:center;flex:none}
+  .stitle{font-size:15px;font-weight:700;letter-spacing:-.005em}
+  .stime{margin-left:auto;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+  .sref{font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:rgba(233,196,106,.12);color:var(--gold);border:1px solid rgba(233,196,106,.35);padding:3px 8px;border-radius:2px;white-space:nowrap}
+  .sbody{padding:16px}
+  .sdesc{font-size:12px;color:var(--dim);line-height:1.6;margin:0 0 12px}
+  .promptBox{background:#0B0709;border:1px solid var(--line);border-radius:2px;padding:12px 14px;font-size:11.5px;color:var(--plum-l);line-height:1.55;white-space:pre-wrap;max-height:180px;overflow-y:auto}
+  .promptBox b{color:var(--text)}
+  .sfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .refimg{display:flex;align-items:center;gap:10px}
+  .refimg img{width:64px;height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:2px;background:#0B0709}
+  .refimg span{font-size:10.5px;color:var(--dim);max-width:26ch;line-height:1.4}
+
+  .btn{
+    appearance:none;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+    border:1px solid var(--gold);background:transparent;color:var(--gold);
+    padding:9px 16px;border-radius:2px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap;
+  }
+  .btn:hover{background:var(--gold);color:var(--void)}
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .btn.copied{background:var(--gold);color:var(--void)}
+  .btn.ghost{border-color:var(--line);color:var(--plum-l)}
+  .btn.ghost:hover{background:var(--panel-hi);color:var(--text)}
+
+  /* ---- notes : terminal log style ---- */
+  .log{border:1px solid var(--line);border-radius:3px;background:#0B0709;padding:16px 18px;display:flex;flex-direction:column;gap:9px}
+  .logline{display:flex;gap:10px;font-size:11.5px;line-height:1.6}
+  .logline .tag{flex:none;color:var(--gold);font-weight:700;width:64px}
+  .logline .tag.warn{color:var(--crimson)}
+  .logline p{margin:0;color:var(--plum-l)}
+  .logline b{color:var(--text)}
+
+  footer{font-size:11px;color:var(--dim);letter-spacing:.03em;text-align:center;padding-top:6px}
+
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
+</style>
+
+<canvas id="stars"></canvas>
+
+<div class="wrap">
+
+  <header>
+    <div class="bootline"><span class="p">C:\SPACEROCKY&gt;</span><span>run intro_sequence.gen<span class="caret"></span></span></div>
+    <h1>Ignition <span class="dim">Sequence</span></h1>
+    <p class="lede">4 shot Grok, ±6 detik masing-masing, disambung jadi satu intro ±24 detik. Gaya <b>pixel art</b> — bahasa visual yang sama dengan gameplay — tapi Rocky tetap golem batu dari lukisan bos, diterjemahkan ke piksel, bukan diganti. Tempel <code>STYLE KEY</code> + <code>ROCKY</code> ke setiap shot, lalu tambahkan teks shot-nya.</p>
+  </header>
+
+  <div class="timeline">
+    <div class="timelabel"><span>Urutan produksi</span><span>0:00 → 0:24</span></div>
+    <div class="segs">
+      <div class="seg"><i></i></div><div class="seg"><i></i></div><div class="seg"><i></i></div><div class="seg"><i></i></div>
+    </div>
+  </div>
+
+  <div class="reuseGrid">
+    <div class="reuseCard">
+      <div class="rhead"><span class="rname">Style Key</span><button class="btn ghost" data-copy="style">Copy</button></div>
+      <p class="rnote">Tempel di <b>keempat</b> shot. Mengunci piksel tegas, palet game, tanpa gradien halus.</p>
+      <div class="rbody" id="styleText"></div>
+    </div>
+    <div class="reuseCard">
+      <div class="rhead"><span class="rname">Rocky</span><button class="btn ghost" data-copy="rocky">Copy</button></div>
+      <p class="rnote">Tempel di <b>keempat</b> shot. Golem batu raksasa — badan sama di setiap adegan.</p>
+      <div class="rbody" id="rockyText"></div>
+    </div>
+  </div>
+
+  <div class="shots">
+
+    <div class="shot">
+      <div class="shead">
+        <span class="snum">1</span>
+        <span class="stitle">Ancaman</span>
+        <span class="stime">0:00–0:06</span>
+      </div>
+      <div class="sbody">
+        <p class="sdesc">Cold open. Belum ada Rocky — menetapkan suasana dulu, sama seperti referensi asli yang membuka dengan boot sequence sebelum menunjukkan siapa yang main.</p>
+        <div class="promptBox" id="shot1"></div>
+        <div class="sfoot">
+          <span></span>
+          <button class="btn" data-copy="full1">Copy full prompt</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shot">
+      <div class="shead">
+        <span class="snum">2</span>
+        <span class="stitle">Ignition</span>
+        <span class="stime">0:06–0:12</span>
+        <span class="sref">+ referensi kapal</span>
+      </div>
+      <div class="sbody">
+        <p class="sdesc">Rocky sebagai pilot, persis tampilannya di dalam game. Lampirkan gambar kapal di bawah supaya siluet & warnanya identik dengan yang pemain lihat saat main.</p>
+        <div class="promptBox" id="shot2"></div>
+        <div class="sfoot">
+          <div class="refimg">
+            <img id="shipRef" alt="Referensi kapal dari sprite game" />
+            <span>Kapal in-game, diperbesar 12× dari sprite asli — klik kanan, simpan, lampirkan ke Grok</span>
+          </div>
+          <button class="btn" data-copy="full2">Copy full prompt</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shot">
+      <div class="shead">
+        <span class="snum">3</span>
+        <span class="stitle">Peluncuran</span>
+        <span class="stime">0:12–0:18</span>
+      </div>
+      <div class="sbody">
+        <p class="sdesc">Kapal lepas landas, thruster emas menyala penuh. Gerak kamera cepat — ini shot dengan energi paling tinggi di keempatnya.</p>
+        <div class="promptBox" id="shot3"></div>
+        <div class="sfoot">
+          <span></span>
+          <button class="btn" data-copy="full3">Copy full prompt</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shot">
+      <div class="shead">
+        <span class="snum">4</span>
+        <span class="stitle">Ke Medan Tempur</span>
+        <span class="stime">0:18–0:24</span>
+      </div>
+      <div class="sbody">
+        <p class="sdesc">Wide shot penutup — kapal menembus ladang meteor, rift dari Shot 1 kini lebih besar di kaki langit, mengintai. Ini yang menyambung ke gerbang mulai game.</p>
+        <div class="promptBox" id="shot4"></div>
+        <div class="sfoot">
+          <span></span>
+          <button class="btn" data-copy="full4">Copy full prompt</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="log">
+    <div class="logline"><span class="tag">SAMBUNG</span><p>Render keempat shot terpisah, satukan berurutan (1→2→3→4), <b>potongan keras</b> antar-shot — bukan crossfade. Itu sengaja, meniru gaya referensi.</p></div>
+    <div class="logline"><span class="tag">UKURAN</span><p>Video ini <b>tidak</b> ditanam ke file game — beda dari layar menang/kalah yang harus muat 5 MB. Boleh lebih besar, diputar terpisah atau jadi materi X.</p></div>
+    <div class="logline"><span class="tag warn">BUKAN</span><p>Ini <b>bukan</b> pengganti Intro Guide (tutorial 3 aturan mematikan). Itu tetap berbasis teks/ikon di kode — harus terbaca instan tanpa menunggu video.</p></div>
+    <div class="logline"><span class="tag">LAMPIRAN</span><p>Golem Rocky dari lukisan yang bos kirim di chat — lampirkan manual ke Grok, saya tidak punya berkasnya untuk ditanam di sini.</p></div>
+  </div>
+
+  <footer>docs/04-INTRO-VIDEO.md · SpaceRocky · Seismic community build</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STYLE = "Rendered as chunky retro pixel art, hard-edged pixels, no anti-aliasing, no\nsmooth gradients, limited colour palette, dithering instead of blending —\nin the style of a 16-bit era JRPG cutscene or a modern pixel-art game intro\n(Eastward, Sea of Stars). NOT low-detail 8-bit; rich chunky pixel-art\nillustration with cinematic lighting and depth.\n\nPalette, use ONLY these colours: void black-plum #070405, deep plum #5A3D49,\nmid plum #825A6D, pale plum-lavender #9E8B92, warm gold #E9C46A, crimson-red\n#C0302A, off-white #ECECEC, pale cyan-glass #7BC8E1.\n\nno text, no letters, no watermark, no logos, no UI, no subtitles.\nLandscape, 1920x1080.";
+
+  var ROCKY = "ROCKY — a colossal living stone golem. Massive angular boulder body with deep\ncracks running through it, hard faceted planes like broken granite, molten\namber-gold light (#E9C46A) glowing out from every crack. Two bright glowing\neyes set deep in a shadowed head. A glowing geometric rune burning on his\nchest. Heavy, ancient, silent. No face beyond the eyes, no mouth.";
+
+  var SHOTS = [
+    "A massive black rift tears open in a starfield, a violet-white ring of energy\npulsing at its edge, pulling faint dust and debris toward its centre. Deep\nvoid-plum background (#070405) with scattered pixel-dot stars. The rift grows\nalmost imperceptibly larger over the shot — slow, ominous, patient. No ship,\nno character, empty threatening space.\n\nCamera holds static, dead centre on the rift. Duration 6 seconds.",
+
+    "Extreme close-up on a small battered spacecraft's cockpit window, matching\nthe attached ship reference exactly in silhouette and colour — pale\nlavender-white hull, dark cockpit glass. Inside the glass, completely dark\nat first. Then Rocky's two eyes ignite one by one, molten gold-amber light\nflooding out through the cockpit glass. The glowing chest rune reflects\nfaintly on the inside of the glass. Twin thruster ports behind the ship\nflicker once, then hold a steady gold glow.\n\nCamera holds static, centred on the cockpit. Duration 6 seconds.",
+
+    "The same small spacecraft launches off a cracked rocky platform, thrusters\nflaring bright gold-amber, kicking up pixel-art dust and debris. The ship\ntilts up and streaks away from camera into the starfield, trailing a bright\nparticle exhaust. Camera pans hard to follow the launch, ending on the ship\nas a small bright silhouette against deep void-plum space.\n\nFast, propulsive camera motion. Duration 6 seconds.",
+
+    "Wide shot: the small spacecraft flies fast through a dense field of tumbling\ncrystal asteroids (deep plum, faceted, faintly glowing edges), meteors\ntrailing gold-orange fire, silhouettes of enemy ships in the distance. The\nviolet rift from Shot 1 glows on the horizon, larger now, watching. The\nship weaves between obstacles, thrusters blazing.\n\nCamera tracks alongside the ship at speed. Duration 6 seconds."
+  ];
+
+  document.getElementById('styleText').textContent = STYLE;
+  document.getElementById('rockyText').textContent = ROCKY;
+  for (var i=0;i<4;i++) document.getElementById('shot'+(i+1)).textContent = SHOTS[i];
+
+  function fullPrompt(i){
+    return "[STYLE KEY]\n"+STYLE+"\n\n[ROCKY]\n"+ROCKY+"\n\n[SHOT "+(i+1)+"]\n"+SHOTS[i];
+  }
+  // Shot 1 tidak butuh blok Rocky (belum muncul) — kecualikan supaya prompt tidak menyesatkan model.
+  function fullPrompt1(){ return "[STYLE KEY]\n"+STYLE+"\n\n[SHOT 1]\n"+SHOTS[0]; }
+
+  var MAP = {
+    style: STYLE, rocky: ROCKY,
+    full1: fullPrompt1(), full2: fullPrompt(1), full3: fullPrompt(2), full4: fullPrompt(3)
+  };
+
+  function copy(text, btn){
+    var done = function(){
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('copied'); }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+    } else fallback(text, done);
+  }
+  function fallback(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){ copy(MAP[btn.dataset.copy], btn); });
+  });
+
+  // ---- referensi kapal: sprite in-game, dibaca dari ship1 (sudah diverifikasi
+  // sama-persis dengan yang tampil saat pemain main) ----
+  document.getElementById('shipRef').src = 'data:image/png;base64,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';
+
+  // ---- starfield ambient, sangat halus, membeku kalau reduced-motion ----
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var c = document.getElementById('stars'), x = c.getContext('2d');
+  var stars = [], W, H;
+  function size(){
+    W = c.width = window.innerWidth; H = c.height = document.documentElement.scrollHeight;
+    if (!stars.length){
+      var n = Math.round((W*H)/9000);
+      for (var i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.3,a:Math.random()*.4+.08,sp:Math.random()*6+2});
+    }
+  }
+  size(); window.addEventListener('resize', size);
+  function draw(){
+    x.clearRect(0,0,W,H);
+    for (var i=0;i<stars.length;i++){
+      var s = stars[i];
+      if (!reduce){ s.x -= s.sp*0.016; if (s.x<-2){ s.x = W+2; s.y = Math.random()*H; } }
+      x.globalAlpha = s.a; x.fillStyle = '#C8BEDA';
+      x.fillRect(s.x, s.y, s.r, s.r);
+    }
+    x.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
