@@ -65,6 +65,7 @@ Prototipe **jalan penuh dan terverifikasi**: bisa menang dan kalah, 35 sprite, m
 | **Peluru boss** | damage **3 segmen** (4× kena = mati) · r7 · 118 px/dtk · telegraf 0,55 dtk · jeda 1,5–2,6 dtk |
 | Menang | 12 kill **lalu bunuh boss** · bonus lambung 50/segmen |
 | Drop kapsul | 18% + jarak min 3 kill + jaminan 6 kill → **2,75 kapsul/ronde** terukur |
+| Isi kapsul | **hanya Shotgun & Missile** — Turret tidak pernah jatuh (senjata dasar) |
 
 ### Tiga senjata
 
@@ -110,6 +111,18 @@ Seismic Game.rar (root) — kapal, meteor, blaster, roket
 **Sudah dipasang:** kapal 3 frame + varian peluncur roket · meteor 3 kelas × 3 frame · blaster · roket · kilatan moncong · dua musuh × 3 frame · latar nebula · **key art menang & kalah + video boomerang loop** (§5).
 
 **Masih digambar kode:** rift, kapsul power-up, ledakan, seluruh HUD, joystick, tombol tembak, font piksel.
+
+**Ikon senjata — satu sumber, dua tempat.** Tabel `WICON` (12×9 piksel per ikon) dipakai kapsul yang jatuh **dan** glyph HUD lewat `drawIcon()`, jadi bahasa visualnya tidak mungkin berbeda.
+
+| # | Ikon | Bentuk |
+|---|---|---|
+| 0 | Turret | badan tebal, laras menonjol ke kanan |
+| 1 | Shotgun | laras pendek lebar + pelet menyebar |
+| 2 | Missile | **rudal miring + jejak asap putus-putus** |
+
+> Ikon rudal sengaja **miring**, bukan tampak samping. Enam bentuk roket mendatar sudah dicoba dan semuanya terbaca sebagai "balok bernub" pada kotak 12 px — begitu juga sprite roket asli di game, yang siluetnya memang persegi. Yang menandai rudal ternyata **jejaknya**, bukan badannya. Bonusnya: karena dua ikon lain mendatar, yang miring ini tak mungkin tertukar.
+
+> Aset AI **tidak dipakai** untuk ikon ini, sejalan dengan keputusan terkunci di §2 — model gambar tidak bisa menghasilkan grid piksel bersih pada ukuran 12 px.
 
 **Font piksel sekarang punya A–Z lengkap** plus `!` dan `-`, `drawText()` menerima parameter skala, dan **lebarnya variabel**.
 
@@ -344,6 +357,51 @@ Sesi sebelumnya berhenti tepat setelah §5–§8 di atas ditulis (musik `bgm_005
 **Diuji di HP sungguhan — dikonfirmasi Kreko aman.** ("sudah saya tes di HP, gamenya sudah aman.") Ini konfirmasi manual pertama di perangkat nyata sepanjang proyek; sebelumnya semua verifikasi lewat `node --check`, hook `__*`, dan inspeksi visual berkas karena pane browser menolak `file://` sepanjang sesi.
 
 **Belum dikerjakan / masih terbuka:**
-- `boss.rar`, `middle.rar`, `small.rar` di root — arsip mentah dari sesi paralel, belum ditinjau sesi ini. `boss.gif` sudah ada di `docs/Assets/enemies/` dan sudah terpasang (§3/§7), jadi kemungkinan `boss.rar` cuma sumber mentahnya. `middle.rar`/`small.rar` belum jelas isinya beda dari sprite musuh sedang/kecil yang sudah terpasang — perlu ditinjau sesi berikutnya sebelum diekstrak/dihapus.
 - Teks flavor layar kalah (`THE RIFT KEEPS WHAT IT TAKES`) masih pilihan Claude, belum dikonfirmasi Kreko — lihat §5.
 - Intro Guide teks/ikon (§7 no. 3) masih belum dikerjakan — video intro Grok ini pelengkap, bukan pengganti.
+
+**`boss.rar`/`middle.rar`/`small.rar` — sudah ditinjau (16 Agustus 2026), isinya dicek lewat parsing header RAR + CRC32** (tidak perlu unrar/7z yang memang tidak ada di mesin ini — hanya nama berkas & checksum dari header archive, bukan ekstraksi isi):
+
+| Arsip | Isi | Status |
+|---|---|---|
+| `boss.rar` | `boss.gif` (315.180 B) + `boss no bg.gif` (varian, 1,54 MB) | `boss.gif` **CRC32 identik** dengan `docs/Assets/enemies/boss.gif` yang sudah terpasang. Arsip mentah dari aset yang sudah jadi — tidak ada tindakan diperlukan. |
+| `small.rar` | `small white bg.gif` (137.384 B) + `small no bg.gif` (varian, 357 KB) | `small white bg.gif` **CRC32 identik** dengan `docs/Assets/enemies/small.gif` yang sudah terpasang. Sama — arsip mentah, tidak ada tindakan diperlukan. |
+| `middle.rar` | `rev mid no bg.gif` (609 KB) + `rev mid white bg.gif` (96,8 KB) | **Awalan "rev" = revisi.** CRC32 **tidak cocok** dengan `medium.gif` yang sekarang dipakai — ini sprite musuh sedang **yang berbeda**, kemungkinan desain baru yang belum pernah diintegrasikan. Ditanyakan ke Kreko (16 Agustus): jawaban "tidak ada preferensi" — **belum diputuskan, belum diswap**. Perlu tool ekstraksi RAR (belum ada di mesin ini, sama seperti kendala `Seismic Game.rar` di §4) sebelum bisa dilihat/diintegrasikan. Tetap dibiarkan sebagai arsip tak terpakai sampai ada keputusan.
+
+---
+
+## 10 · Build produksi & deploy (16 Agustus 2026)
+
+`docs/blackhole-mockup.html` adalah halaman **dokumentasi**, bukan halaman produksi: ada prosa Indonesia, panel diagnosa, kolom uji avatar, dan 20 hook `window.__*` yang bisa dipakai curang (`__heal`, `__summonBoss`, `__equip`, `__place`). Itu semua tidak boleh tayang.
+
+**`build-dist.py`** (di root) mengubahnya jadi `dist/`. Sengaja transformasi otomatis, bukan salinan tangan — begitu prototipenya berubah, jalankan ulang dan hasilnya ikut, tidak pernah melenceng.
+
+```bash
+python build-dist.py
+```
+
+Menghasilkan:
+
+| Berkas | Isi |
+|---|---|
+| `dist/index.html` | 1,70 MB — game saja, layar penuh, tanpa hook |
+| `dist/og.jpg` | 75 KB — key art menang, untuk pratinjau kartu X |
+| `dist/_headers` | header keamanan + cache Netlify |
+
+Yang dilakukan skripnya: membuang blok hook diagnosa · mengganti judul jadi `SpaceRocky` + meta Open Graph/Twitter · menyembunyikan seluruh prosa dokumentasi lewat CSS (**disembunyikan, bukan dihapus** — skrip game memegang referensi ke sebagian id-nya, menghapusnya berarti menulis ulang penanganan input menjelang rilis) · memaksa cangkang layar penuh sejak muat · menelan Esc supaya cangkang tidak bisa dimatikan.
+
+**Terverifikasi pada build produksi:** judul benar · kelas `shell` aktif · kanvas 1280×720 rasio 1,778 muat penuh · **nol** prosa terender, tinggi halaman = tinggi viewport (tidak ada gulir) · hook hilang (`__state`/`__heal` undefined) · nol error konsol · overlay rotasi tetap jalan di portrait 400×820 termasuk jalan keluarnya · game bisa dimulai dan menembak.
+
+> ⚠️ **`SITE_URL` di `build-dist.py` masih placeholder** (`https://spacerocky.netlify.app`). Kartu pratinjau X memakai URL absolut — kalau domainnya beda, gambar pratinjaunya tidak muncul. Ganti satu baris itu lalu build ulang.
+
+### Kartu skor untuk dibagikan
+
+Layar menang punya tombol **Save Image** yang merender kanvas **1600×900** (rasio in-feed X): key art menang + wordmark `SPACEROCKY` + angka skor besar + `THE RIFT STILL BREATHES` + kredit. Semua teks memakai font piksel game, jadi nol berkas font dan konsisten dengan tampilan game. Latar memakai data URI, jadi kanvas tidak tercemar dan `toBlob()` aman.
+
+Tiga jalur keluar, berurutan dari yang terbaik:
+1. **Web Share API dengan berkas** — langsung ke aplikasi X di HP. Dipakai kalau `navigator.canShare({files})` mengizinkan.
+2. **Tombol Download** — `<a download>`.
+3. **Tekan-lama gambarnya** — gambar selalu ditampilkan penuh di overlay, jadi jalur ini selalu ada.
+
+> ⚠️ Di **artifact claude.ai**, unduhan diblokir sandbox — tombol Download tidak berfungsi di sana. Di Netlify berfungsi normal. Untuk menguji jalur simpan, pakai build `dist/`, bukan artifact.
+

@@ -1,0 +1,119 @@
+"""Bangun berkas produksi dari prototipe.
+
+docs/blackhole-mockup.html adalah halaman DOKUMENTASI: ada prosa Indonesia,
+panel diagnosa, kolom uji avatar, dan hook window.__* yang bisa dipakai curang
+(__heal, __summonBoss, __equip). Semua itu tidak boleh ikut tayang.
+
+Skrip ini mengubahnya jadi dist/index.html — game saja, layar penuh, tanpa hook.
+Sengaja transformasi otomatis, bukan salinan tangan: begitu prototipenya
+diperbarui, jalankan ulang dan hasilnya ikut, tidak pernah melenceng.
+
+Jalankan:  python build-dist.py
+"""
+import re, os, base64, io, shutil
+
+SRC = os.path.join('docs', 'blackhole-mockup.html')
+OUT_DIR = 'dist'
+OUT = os.path.join(OUT_DIR, 'index.html')
+
+# --- ganti ini setelah domain Netlify-nya pasti; dipakai kartu pratinjau X ---
+SITE_URL = 'https://spacerocky.netlify.app'
+
+src = open(SRC, encoding='utf-8').read()
+before = len(src)
+
+# ---------------------------------------------------------------- 1. hook diagnosa
+i = src.find('  // Hook diagnosa (pengujian; tidak memengaruhi permainan).')
+j = src.find('  var pending=false;')
+assert i > 0 and j > i, 'blok hook tidak ditemukan'
+hooks = src[i:j]
+n_hooks = len(re.findall(r'window\.__\w+\s*=', hooks))
+src = src[:i] + '  // (hook diagnosa dibuang di build produksi)\n\n' + src[j:]
+print(f'  hook diagnosa dibuang: {n_hooks} fungsi, {len(hooks)} char')
+
+# ---------------------------------------------------------------- 2. judul & meta sosial
+head_extra = f'''<meta charset="utf-8">
+<meta name="description" content="Wake the rift. A 90-second arcade run starring Rocky, mascot of Seismic. Play free in your browser.">
+<meta name="theme-color" content="#070405">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SpaceRocky">
+<meta property="og:description" content="Wake the rift. A 90-second arcade run starring Rocky, mascot of Seismic.">
+<meta property="og:url" content="{SITE_URL}/">
+<meta property="og:image" content="{SITE_URL}/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SpaceRocky">
+<meta name="twitter:description" content="Wake the rift. A 90-second arcade run starring Rocky, mascot of Seismic.">
+<meta name="twitter:image" content="{SITE_URL}/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23070405'/%3E%3Crect x='4' y='5' width='8' height='6' fill='%23E9C46A'/%3E%3C/svg%3E">
+'''
+src = src.replace('<title>SpaceRocky — Pixel Prototype</title>',
+                  '<title>SpaceRocky</title>\n' + head_extra, 1)
+
+# ---------------------------------------------------------------- 3. CSS produksi
+prod_css = '''
+  /* ---------- lapisan produksi ----------
+     Prosa dokumentasi, panel diagnosa, dan kolom uji avatar disembunyikan,
+     BUKAN dihapus dari DOM: skrip game memegang referensi ke sebagian id-nya,
+     dan menghapusnya berarti menulis ulang penanganan input menjelang rilis.
+     Menyembunyikan memberi hasil yang sama tanpa risiko itu. */
+  .wrap > *:not(.stage){ display:none !important; }
+  .wrap{ padding:0 !important; max-width:none !important; gap:0 !important; }
+  body{ overflow:hidden; background:#000; }
+  body.shell .shellExit{ display:none !important; }   /* tidak ada jalan keluar dari game */
+'''
+src = src.replace('</style>', prod_css + '</style>', 1)
+
+# ---------------------------------------------------------------- 4. skrip cangkang produksi
+prod_js = '''
+<script>
+/* Cangkang produksi: game selalu layar penuh, tidak bisa dikeluarkan.
+   Fullscreen API + kunci orientasi butuh gestur pemain, jadi keduanya
+   dipicu lewat tombol cangkang yang sudah ada pada sentuhan pertama —
+   sentuhan yang sama yang memulai permainan dan membuka audio iOS. */
+(function(){
+  var b=document.body;
+  b.classList.add('shell');
+  var btn=document.getElementById('shellBtn');
+  function kick(){
+    try{ if(btn) btn.click(); }catch(e){}
+    document.removeEventListener('pointerdown',kick,true);
+    document.removeEventListener('keydown',kick,true);
+  }
+  document.addEventListener('pointerdown',kick,true);
+  document.addEventListener('keydown',kick,true);
+
+  /* Esc ditelan sebelum sampai ke handler game — kalau lolos, cangkang mati
+     dan halaman berubah jadi kerangka dokumentasi yang kosong. */
+  window.addEventListener('keydown',function(e){
+    if(e.key==='Escape') e.stopImmediatePropagation();
+  },true);
+
+  /* Jaring: apa pun yang melepas kelas shell, kembalikan. */
+  setInterval(function(){ if(!b.classList.contains('shell')) b.classList.add('shell'); },600);
+})();
+</script>
+'''
+src = src.rstrip() + '\n' + prod_js
+open(os.path.join(OUT_DIR, 'index.html') if os.path.isdir(OUT_DIR) else OUT, 'w',
+     encoding='utf-8', newline='') if False else None
+
+os.makedirs(OUT_DIR, exist_ok=True)
+open(OUT, 'w', encoding='utf-8', newline='').write(src)
+
+# ---------------------------------------------------------------- 5. gambar pratinjau X
+m = re.search(r"var END_IMG_WIN='([A-Za-z0-9+/=]+)'", src)
+assert m, 'END_IMG_WIN tidak ketemu'
+open(os.path.join(OUT_DIR, 'og.jpg'), 'wb').write(base64.b64decode(m.group(1)))
+
+# ---------------------------------------------------------------- 6. header Netlify
+open(os.path.join(OUT_DIR, '_headers'), 'w', encoding='utf-8', newline='').write(
+    '/*\n'
+    '  X-Content-Type-Options: nosniff\n'
+    '  Referrer-Policy: strict-origin-when-cross-origin\n'
+    '/index.html\n'
+    '  Cache-Control: public, max-age=0, must-revalidate\n'
+)
+
+print(f'  dist/index.html  {os.path.getsize(OUT)/1048576:.2f} MB  (sumber {before/1048576:.2f} MB)')
+print(f'  dist/og.jpg      {os.path.getsize(os.path.join(OUT_DIR,"og.jpg"))/1024:.0f} KB')
+print('  dist/_headers    ditulis')

@@ -48,6 +48,23 @@
   .sub b{color:var(--text);font-weight:700}
   @media (max-width:560px){ .card{max-width:74%;padding:20px 6%} }
 
+  .scoreBox{display:flex;flex-direction:column;align-items:flex-end;gap:2px;
+    border-right:3px solid var(--gold);padding-right:12px;margin:2px 0}
+  .scoreK{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim)}
+  .scoreV{font-size:clamp(28px,6.4vw,52px);font-weight:700;line-height:1;color:var(--gold);
+    font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .endBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .endBtns .btn.big{padding:11px 20px}
+
+  /* lembar bagikan: gambar hasil render, ditampilkan supaya bisa ditekan-lama di HP */
+  .share{position:fixed;inset:0;z-index:90;background:rgba(7,4,5,.94);display:grid;
+    place-items:center;padding:18px;gap:14px;grid-auto-flow:row}
+  .share[hidden]{display:none}
+  .shareIn{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:min(96vw,900px)}
+  .share img{width:100%;height:auto;border:1px solid var(--line);border-radius:3px}
+  .shareHint{font-size:11px;letter-spacing:.06em;color:var(--dim);text-align:center;line-height:1.6}
+  .shareRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
   .statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
   .cell{background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
   .cell .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -146,8 +163,15 @@
       <div class="card">
         <div class="res" id="oTitle">Mission Complete</div>
         <div class="flavor" id="oFlavor"></div>
+        <div class="scoreBox" id="oScore" hidden>
+          <span class="scoreK">Score</span>
+          <span class="scoreV" id="oScoreV">0</span>
+        </div>
         <div class="sub" id="oSub"></div>
-        <button class="btn big" id="oBtn">Play Again</button>
+        <div class="endBtns">
+          <button class="btn big" id="oSave" hidden>Save Image</button>
+          <button class="btn big" id="oBtn">Play Again</button>
+        </div>
       </div>
     </div>
   </div>
@@ -204,6 +228,18 @@
 
 <!-- Overlay rotasi. Di luar .wrap supaya tidak pernah terpotong overflow induk.
      Teksnya bahasa Inggris, sesuai aturan: overlay adalah satu-satunya tempat teks. -->
+<div class="share" id="share" hidden>
+  <div class="shareIn">
+    <img id="shareImg" alt="SpaceRocky result card" />
+    <div class="shareHint" id="shareHint">Long-press the image to save it, then post it on X.</div>
+    <div class="shareRow">
+      <button class="btn" id="shareDl">Download</button>
+      <button class="btn" id="shareX">Share on X</button>
+      <button class="btn" id="shareClose">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="rot" id="rot" hidden>
   <div class="rotBox">
     <svg class="rotPhone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -775,6 +811,63 @@
   }
 
   // drop: 18% + jarak minimum + jaminan
+  // Turret adalah senjata DASAR — pemain selalu punya, dan kembali ke sana
+  // otomatis saat amunisi habis. Menjatuhkannya sebagai kapsul berarti
+  // menghadiahi pemain sesuatu yang sudah dimilikinya; rumus lama
+  // (player.weap+1+rand)%3 masih bisa menghasilkan 0. Kapsul sekarang hanya
+  // berisi senjata sementara, dan selalu yang belum dipegang.
+  function dropWeapon(){
+    if(player.weap===1) return 2;
+    if(player.weap===2) return 1;
+    return 1+Math.floor(Math.random()*2);
+  }
+
+  // Ikon senjata 12x9, dipakai DUA tempat: kapsul yang jatuh dan glyph HUD.
+  // Sengaja satu sumber supaya bahasa visualnya tidak pernah berbeda.
+  // Roket versi lama cuma dua kotak dan tidak terbaca sebagai roket sama
+  // sekali — sekarang bentuknya badan meruncing ke kanan dengan sirip.
+  var WICON=[
+    ['............',   // 0 Turret — badan tebal, laras menonjol ke kanan
+     '..#####.....',
+     '.#######....',
+     '.#######....',
+     '.##########.',
+     '.#######....',
+     '.#######....',
+     '..#####.....',
+     '............'],
+    ['............',   // 1 Shotgun — laras pendek lebar + pelet menyebar
+     '.........#..',
+     '.......#....',
+     '.######.....',
+     '.#######..#.',
+     '.######.....',
+     '.......#....',
+     '.........#..',
+     '............'],
+    // 2 Missile — digambar MIRING dengan jejak asap putus-putus di belakangnya.
+    // Enam bentuk roket tampak-samping sudah dicoba dan semuanya terbaca
+    // sebagai "balok bernub" pada kotak 12 px; sprite roket asli di game pun
+    // sama. Yang menandai rudal ternyata jejaknya, bukan badannya — dan
+    // miringnya sekaligus membuat ikon ini tak mungkin tertukar dengan dua
+    // ikon senjata lain yang mendatar.
+    ['............',
+     '.........##.',
+     '........####',
+     '.......###..',
+     '...#..##....',
+     '..#..##.....',
+     '.#..#.......',
+     '#...........',
+     '............']
+  ];
+  function drawIcon(w,x,y,col){
+    var g=WICON[w]; if(!g) return;
+    ctx.fillStyle=col;
+    for(var r=0;r<g.length;r++) for(var c=0;c<g[r].length;c++)
+      if(g[r][c]==='#') ctx.fillRect(x+c,y+r,1,1);
+  }
+
   function rollDrop(){
     sinceDrop++;
     if(sinceDrop<DROP_MIN_GAP) return false;
@@ -796,7 +889,14 @@
     t.className='res '+key;
     var fl=document.getElementById('oFlavor');
     fl.textContent=art.flavor; fl.className='flavor '+key;
-    document.getElementById('oSub').innerHTML=reason;
+    // Layar menang: skor yang ditonjolkan, bukan rincian lambung/bonus.
+    // Kartu ini yang di-screenshot dan diposting, jadi isinya harus satu
+    // angka yang bisa dibanggakan, bukan laporan teknis.
+    var sb=document.getElementById('oScore');
+    document.getElementById('oScoreV').textContent=String(score);
+    sb.hidden=!win;
+    document.getElementById('oSub').innerHTML=win?'':reason;
+    document.getElementById('oSave').hidden=!win;
 
     // Gambar adalah lapisan yang DIJAMIN tampil — dipasang duluan, langsung terlihat.
     var img=document.getElementById('overImg'), vid=document.getElementById('overVid');
@@ -919,6 +1019,116 @@
     var el=document.getElementById(id); if(el) el.addEventListener('click',handBack);
   });
   stage.addEventListener('pointerdown',function(){ try{ stage.focus({preventScroll:true}); }catch(e){} });
+
+  // ---------- kartu hasil untuk dibagikan ke X ----------
+  // 1600x900 = rasio in-feed X. Seluruh teks memakai font piksel game, jadi
+  // tidak ada berkas font yang perlu dimuat dan hasilnya konsisten dengan
+  // tampilan game. Latar memakai key art menang yang sudah tertanam sebagai
+  // data URI — data URI tidak mencemari kanvas, jadi toBlob/toDataURL aman.
+  var CARD_W=1600, CARD_H=900, cardBlob=null, cardURL=null;
+  function cardText(cx,str,x,y,col,sc){
+    cx.fillStyle=col;
+    var g,px=0;
+    for(var i=0;i<str.length;i++){
+      g=FONT[str[i]]; if(!g) continue;
+      for(var r=0;r<5;r++) for(var c=0;c<g[r].length;c++)
+        if(g[r][c]==='#') cx.fillRect(x+(px+c)*sc, y+r*sc, sc, sc);
+      px+=g[0].length+1;
+    }
+  }
+  function cardW(str,sc){ var w=0,g;
+    for(var i=0;i<str.length;i++){ g=FONT[str[i]]; if(!g) continue; w+=(g[0].length+1)*sc; }
+    return Math.max(0,w-sc); }
+
+  function buildCard(cb){
+    var c=document.createElement('canvas'); c.width=CARD_W; c.height=CARD_H;
+    var x=c.getContext('2d');
+    x.fillStyle='#070405'; x.fillRect(0,0,CARD_W,CARD_H);
+    var im=new Image();
+    im.onload=im.onerror=function(){
+      if(im.width){
+        // cover: isi penuh tanpa menggepengkan
+        var sc=Math.max(CARD_W/im.width, CARD_H/im.height);
+        var dw=im.width*sc, dh=im.height*sc;
+        x.drawImage(im,(CARD_W-dw)/2,(CARD_H-dh)/2,dw,dh);
+      }
+      // scrim: gelap ke kanan supaya teks terbaca di atas artwork terang
+      var g1=x.createLinearGradient(0,0,CARD_W,0);
+      g1.addColorStop(0,'rgba(7,4,5,.10)'); g1.addColorStop(.42,'rgba(7,4,5,.55)');
+      g1.addColorStop(.64,'rgba(7,4,5,.90)'); g1.addColorStop(1,'rgba(7,4,5,.96)');
+      x.fillStyle=g1; x.fillRect(0,0,CARD_W,CARD_H);
+      var g2=x.createLinearGradient(0,CARD_H,0,CARD_H*.55);
+      g2.addColorStop(0,'rgba(7,4,5,.85)'); g2.addColorStop(1,'rgba(7,4,5,0)');
+      x.fillStyle=g2; x.fillRect(0,0,CARD_W,CARD_H);
+
+      var R=CARD_W-92;                       // tepi kanan teks
+      // nama game
+      var t1='SPACEROCKY', s1=8;
+      cardText(x,t1,R-cardW(t1,s1),150,'#ECECEC',s1);
+      x.fillStyle='#E9C46A'; x.fillRect(R-cardW(t1,s1),150+5*s1+14, cardW(t1,s1),5);
+
+      // label + angka skor
+      var t2='SCORE', s2=5;
+      cardText(x,t2,R-cardW(t2,s2),300,'#9E8B92',s2);
+      var t3=String(score), s3=26;
+      cardText(x,t3,R-cardW(t3,s3),352,'#E9C46A',s3);
+
+      // baris lore
+      var t4='THE RIFT STILL BREATHES', s4=6;
+      cardText(x,t4,R-cardW(t4,s4),556,'#C0302A',s4);
+
+      // kredit
+      var t5='A SEISMIC COMMUNITY GAME BY 0XKREKO', s5=4;
+      cardText(x,t5,R-cardW(t5,s5),CARD_H-108,'#8A8087',s5);
+
+      // bingkai tipis
+      x.strokeStyle='rgba(233,196,106,.55)'; x.lineWidth=6;
+      x.strokeRect(3,3,CARD_W-6,CARD_H-6);
+
+      if(c.toBlob) c.toBlob(function(b){ cb(c,b); },'image/png');
+      else cb(c,null);
+    };
+    im.src='data:image/jpeg;base64,'+END_ART.win.img;
+  }
+
+  var shareEl=document.getElementById('share');
+  function openShare(){
+    buildCard(function(c,blob){
+      cardBlob=blob;
+      if(cardURL) try{ URL.revokeObjectURL(cardURL); }catch(e){}
+      cardURL = blob ? URL.createObjectURL(blob) : c.toDataURL('image/png');
+      document.getElementById('shareImg').src=cardURL;
+      shareEl.hidden=false;
+      // Web Share dengan berkas adalah jalur terbaik di HP: langsung ke aplikasi X.
+      var f=null;
+      try{ if(blob && window.File) f=new File([blob],'spacerocky.png',{type:'image/png'}); }catch(e){}
+      if(f && navigator.canShare && navigator.canShare({files:[f]})){
+        document.getElementById('shareHint').textContent=
+          'Tap Share on X to post it, or long-press the image to save.';
+      }
+      window.__cardReady=true;
+    });
+  }
+  document.getElementById('oSave').addEventListener('click',openShare);
+  document.getElementById('shareClose').addEventListener('click',function(){ shareEl.hidden=true; });
+  document.getElementById('shareDl').addEventListener('click',function(){
+    if(!cardURL) return;
+    var a=document.createElement('a'); a.href=cardURL; a.download='spacerocky-'+score+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById('shareX').addEventListener('click',function(){
+    var f=null;
+    try{ if(cardBlob && window.File) f=new File([cardBlob],'spacerocky.png',{type:'image/png'}); }catch(e){}
+    var txt='I woke the rift and made it out. '+score+' points in SpaceRocky.';
+    var tags='\n\n#Seismic @SeismicSys — game by @0xKreko';
+    if(f && navigator.canShare && navigator.canShare({files:[f]}) && navigator.share){
+      navigator.share({files:[f], text:txt+tags}).catch(function(){});
+      return;
+    }
+    // Tanpa Web Share: X tidak bisa menerima gambar lewat URL, jadi teksnya
+    // disiapkan dan gambarnya tetap harus disimpan manual dari overlay ini.
+    window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(txt+tags),'_blank','noopener');
+  });
 
   document.getElementById('restart').addEventListener('click',reset);
   document.getElementById('oBtn').addEventListener('click',reset);
@@ -1176,7 +1386,7 @@
           if(fo.hp<=0){
             burst(fo.x,fo.y,'192,48,42',18); SFX.foeDie();
             pop(fo.x,fo.y-fo.r-6,fo.score,'#FFE9A8');
-            if(rollDrop()){ powers.push({x:fo.x,y:fo.y,vx:-24,w:(player.weap+1+Math.floor(Math.random()*2))%3,ph:Math.random()*6}); dropsMade++; }
+            if(rollDrop()){ powers.push({x:fo.x,y:fo.y,vx:-24,w:dropWeapon(),ph:Math.random()*6}); dropsMade++; }
             foes.splice(fj,1); kills++; syncStats();
           }
           break;
@@ -1195,7 +1405,7 @@
           if(!reduce) shake=8;
           boss=null; syncStats(); SFX.foeDie();
           var bonus=player.hp*SCORE.hullBonus; score+=bonus; syncStats(); SFX.win();
-          finish(true,'Warship down. <b>'+player.hp+'/'+HP_MAX+'</b> hull left · hull bonus <b>+'+bonus+'</b> · final score <b>'+score+'</b>.');
+          finish(true,'');
           return {depth:depth};
         }
         continue;
@@ -1387,10 +1597,7 @@
       ctx.fillStyle='#140D11'; ctx.fillRect(px-6,py-6,12,12);
       ctx.fillStyle='#E9C46A'; ctx.fillRect(px-7,py-7,14,1); ctx.fillRect(px-7,py+6,14,1);
       ctx.fillRect(px-7,py-7,1,14); ctx.fillRect(px+6,py-7,1,14);
-      ctx.fillStyle='#E9C46A';
-      if(po.w===0){ ctx.fillRect(px-4,py-3,8,1); ctx.fillRect(px-4,py,8,1); ctx.fillRect(px-4,py+3,8,1); }
-      else if(po.w===1){ ctx.fillRect(px-4,py-3,6,2); ctx.fillRect(px-4,py+2,6,2); ctx.fillRect(px+2,py-1,4,2); }
-      else { ctx.fillRect(px-5,py-2,7,4); ctx.fillRect(px+2,py-3,3,6); }
+      drawIcon(po.w, px-6, py-4, '#E9C46A');
     }
 
     // jejak
@@ -1527,18 +1734,11 @@
     // Ikon segitiga, bukan teks — konsisten dengan aturan nol-teks di area main.
     if(mode==='ready'){
       ctx.fillStyle='rgba(7,4,5,.55)'; ctx.fillRect(0,0,PW,PH);
-      var pz=1+Math.sin(performance.now()/380)*0.08;
-      var cx0=PW/2, cy0=PH/2, rr=Math.round(17*pz);
-      ctx.strokeStyle='rgba(236,236,236,.5)'; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.arc(cx0,cy0,rr+9,0,Math.PI*2); ctx.stroke();
-      ctx.fillStyle='#E9C46A';
-      ctx.beginPath();
-      ctx.moveTo(cx0-rr*0.45,cy0-rr); ctx.lineTo(cx0+rr*0.85,cy0); ctx.lineTo(cx0-rr*0.45,cy0+rr);
-      ctx.closePath(); ctx.fill();
-      // Bukan "press anywhere to play" polos: rift di game ini diperlakukan
-      // sebagai sesuatu yang hidup dan sedang tidur. Pemain membangunkannya di
-      // awal, dan layar menang menutup dengan "THE RIFT STILL BREATHES".
-      var sTx=START_TXT, sW=textW(sTx,2), sX=Math.round((PW-sW)/2), sY=cy0+30;
+      // Ikon segitiga dihapus atas permintaan Kreko — hanya teks. Rift di game
+      // ini diperlakukan sebagai sesuatu yang hidup dan sedang tidur; pemain
+      // membangunkannya, dan layar menang menutup dengan "THE RIFT STILL BREATHES".
+      var cy0=PH/2;
+      var sTx=START_TXT, sW=textW(sTx,2), sX=Math.round((PW-sW)/2), sY=Math.round(cy0-5);
       var sOn=Math.floor(performance.now()/520)%2===0;
       drawText(sTx,sX+1,sY+1,'rgba(0,0,0,.85)',2);
       drawText(sTx,sX,sY,sOn?'#ECECEC':'#9E8B92',2);
@@ -1592,9 +1792,7 @@
     var pulse = low && Math.floor(tNow*6)%2===0;
     ctx.fillStyle='rgba(7,4,5,.5)'; ctx.fillRect(wx-2,wy-2,16,12);
     ctx.fillStyle= pulse ? '#FFFFFF' : (player.weap===0?'#9E8B92':'#E9C46A');
-    if(player.weap===0){ ctx.fillRect(wx,wy,12,1); ctx.fillRect(wx,wy+3,12,1); ctx.fillRect(wx,wy+6,12,1); }
-    else if(player.weap===1){ ctx.fillRect(wx,wy,9,2); ctx.fillRect(wx,wy+5,9,2); ctx.fillRect(wx+7,wy+2,5,3); }
-    else { ctx.fillRect(wx,wy+2,9,4); ctx.fillRect(wx+9,wy+1,4,6); ctx.fillRect(wx-2,wy+1,2,2); ctx.fillRect(wx-2,wy+5,2,2); }
+    drawIcon(player.weap, wx, wy-1, pulse ? '#FFFFFF' : (player.weap===0?'#9E8B92':'#E9C46A'));
 
     if(player.weap!==0){
       var rx=wx+17, ry=wy+1;
@@ -1701,6 +1899,7 @@
     hpMax:boss.hpMax,masuk:boss.entered,isiUlang:+boss.fire.toFixed(2),telegraf:+boss.charge.toFixed(2),
     peluruBesar:eBullets.filter(function(e){return e.big;}).length}:null; };
   window.__summonBoss=function(){ kills=WIN_KILLS; foes.length=0; syncStats(); return 'siap'; };
+  window.__dropWeapon=function(){ return dropWeapon(); };
 
   var pending=false;
   function schedule(){ if(pending) return; pending=true; requestAnimationFrame(function(t){ pending=false; frame(t); }); }
