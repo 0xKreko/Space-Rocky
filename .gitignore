@@ -12,8 +12,15 @@
 
 # --- Node / build ----------------------------------------------------
 node_modules/
-dist/
 build/
+
+# dist/ tetap TIDAK dilacak — ia artefak build (1,8 MB) yang lahir ulang tiap
+# kali docs/blackhole-mockup.html berubah, jadi melacaknya cuma menggandakan
+# berkas terbesar di repo pada setiap commit. Yang menutup celahnya adalah
+# netlify.toml di root: Netlify menjalankan build-dist.py sendiri saat deploy.
+# Jangan hapus netlify.toml tanpa juga melacak dist/ — kalau keduanya hilang,
+# deploy dari Git menerbitkan situs kosong.
+dist/
 .vite/
 *.tsbuildinfo
 .env

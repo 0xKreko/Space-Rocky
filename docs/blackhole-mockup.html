@@ -1,3 +1,9 @@
+<!-- Wajib baris pertama, dan wajib di dalam 1024 byte awal. Tanpa ini browser
+     menebak encoding: judul tab terbaca "SpaceRocky â€” Pixel Prototype" dan
+     teks layar kalah terbaca "warning Â· score" — terukur lewat http lokal.
+     build-dist.py juga menyisipkannya, tapi berkas SUMBER inilah yang dibuka
+     sehari-hari untuk menguji dan yang dikirim ke orang lain. -->
+<meta charset="utf-8">
 <title>SpaceRocky — Pixel Prototype</title>
 <!-- Tanpa ini HP memakai viewport 980 px lalu memperkecil seluruh halaman —
      terukur di emulasi: innerWidth 980 pada layar 400 px. viewport-fit=cover
@@ -139,8 +145,36 @@
   .rotSub{font-size:11px;letter-spacing:.05em;color:var(--dim);line-height:1.6}
   #rotSkip[hidden]{display:none}
 
+  /* ---- layar muat ----
+     Seluruh game satu berkas 1,24 MB (gzip) dan TIDAK ADA yang bisa dimainkan
+     sebelum byte terakhir tiba. Tanpa lapisan ini, orang yang datang dari X di
+     4G lemah menatap kotak hitam beberapa detik tanpa penjelasan — dan orang
+     yang sedang scroll X tidak menunggu kotak hitam.
+     Letaknya di dalam .stage dan mendahului blok skrip raksasa di bawah, jadi
+     ia ikut ter-cat saat HTML masih mengalir. Harus di dalam .stage: build
+     produksi menyembunyikan semua saudara .stage lewat .wrap > *:not(.stage).
+
+     (Jangan menulis nama tag skrip secara literal di komentar mana pun dalam
+     berkas ini. Browser aman — isi <style> bersifat raw-text — tapi setiap
+     alat yang memindai berkas dengan regex akan mengira blok skrip dimulai di
+     sini lalu mengurai CSS sebagai JS. Terukur: node --check gagal karenanya.) */
+  .boot{position:absolute;inset:0;z-index:40;background:var(--void);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
+  .boot[hidden]{display:none}
+  .bootName{font-size:clamp(13px,2.5vw,21px);font-weight:700;letter-spacing:.34em;
+    text-transform:uppercase;color:var(--gold)}
+  .bootTrack{width:min(52%,240px);height:6px;background:#0B0709;
+    border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  /* Indeterminate, dan itu jujur: ukuran unduhan skrip sebaris tidak bisa
+     dibaca dari halaman, jadi persentase palsu justru menyesatkan. */
+  .bootFill{width:32%;height:100%;background:linear-gradient(90deg,var(--plum-d),var(--gold));
+    animation:bootSlide 1.15s ease-in-out infinite}
+  @keyframes bootSlide{from{transform:translateX(-110%)}to{transform:translateX(325%)}}
+  .bootHint{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+
   @media (max-width:560px){ .statrow{grid-template-columns:1fr 1fr} }
-  @media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important} .rotPhone{animation:none} }
+  @media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important} .rotPhone{animation:none}
+    .bootFill{animation:none;width:100%} }
 </style>
 
 <div class="wrap">
@@ -153,6 +187,12 @@
 
   <div class="stage" id="stage">
     <canvas id="cv" width="1440" height="810" aria-label="SpaceRocky pixel prototype"></canvas>
+    <!-- Teks bahasa Inggris, sesuai aturan: overlay adalah tempat teks. -->
+    <div class="boot" id="boot">
+      <div class="bootName">SpaceRocky</div>
+      <div class="bootTrack"><div class="bootFill"></div></div>
+      <div class="bootHint">Loading</div>
+    </div>
     <button class="btn shellExit" id="shellExit" title="Keluar dari layar penuh (Esc)" aria-label="Keluar dari layar penuh">&#10005;</button>
     <div class="over" id="over" hidden>
       <div class="overBg">
@@ -1133,7 +1173,15 @@
   document.getElementById('restart').addEventListener('click',reset);
   document.getElementById('oBtn').addEventListener('click',reset);
   document.getElementById('avatarGo').addEventListener('click',function(){ setAvatar(document.getElementById('avatarUrl').value.trim()); });
-  window.addEventListener('keydown',function(){ ac(); if(mode==='ready'){ mode='play'; musStart(); } },{once:true});
+  // JANGAN kembalikan {once:true} di sini. Listener ini juga yang membuka
+  // gerbang mulai lewat papan ketik, dan reset() mengembalikan mode ke 'ready'
+  // setiap kali pemain menekan Play Again — jadi ia harus hidup seumur halaman.
+  // Terukur saat masih {once:true}: muat -> Spasi -> play, klik Play Again ->
+  // ready, lalu Spasi/W/Enter -> TETAP ready. Pemain desktop melihat layar
+  // 'PRESS ANYWHERE' yang tidak menanggapi tombol apa pun, tepat di putaran
+  // main-ulang. Penjaga mode==='ready' di bawah sudah membuatnya aman dipanggil
+  // berkali-kali; ac() sendiri idempoten.
+  window.addEventListener('keydown',function(){ ac(); if(mode==='ready'){ mode='play'; musStart(); } });
   document.getElementById('mMark').style.left=(sNoRet*100).toFixed(1)+'%';
 
   reset();
@@ -1860,6 +1908,31 @@
     draw();
     schedule();
   }
+
+  // Lepas layar muat begitu sprite selesai decode — atau paling lama 3 detik.
+  // Batas itu bukan hiasan: setiap sprite punya cadangan gambar-kode, jadi satu
+  // aset yang gagal decode tidak boleh mengunci pemain di layar muat selamanya.
+  //
+  // HARUS di atas blok hook di bawah: build-dist.py membuang segala sesuatu
+  // antara komentar "Hook diagnosa" dan "var pending=false", jadi apa pun yang
+  // diselipkan di antaranya akan lenyap diam-diam di build produksi.
+  //
+  // Sengaja setTimeout, BUKAN requestAnimationFrame. rAF berhenti total saat
+  // document.visibilityState==='hidden' — terukur di sini: rAF tidak menyala
+  // sama sekali sementara setTimeout tetap jalan. Skenario nyatanya bukan
+  // teori: pemain mengetuk tautan dari X, lalu berpindah aplikasi selagi 1,24 MB
+  // masih mengalir. Kalau sprite selesai decode selagi tab tersembunyi, rantai
+  // rAF sudah mati dan layar muat TIDAK PERNAH terlepas — game terkunci di
+  // balik overlay. Ini kelas masalah yang sama dengan watchdog 400 ms di bawah,
+  // jadi ditangani dengan cara yang sama.
+  (function(){
+    var boot=document.getElementById('boot'); if(!boot) return;
+    var t0=performance.now();
+    (function poll(){
+      if(sprReady||performance.now()-t0>3000){ boot.hidden=true; return; }
+      setTimeout(poll,60);
+    })();
+  })();
 
   // Hook diagnosa (pengujian; tidak memengaruhi permainan).
   window.__state=function(){ return {mode:mode,hp:player.hp,weap:player.weap,bullets:bullets.length,

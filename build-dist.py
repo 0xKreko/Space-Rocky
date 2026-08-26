@@ -16,8 +16,17 @@ SRC = os.path.join('docs', 'blackhole-mockup.html')
 OUT_DIR = 'dist'
 OUT = os.path.join(OUT_DIR, 'index.html')
 
-# --- ganti ini setelah domain Netlify-nya pasti; dipakai kartu pratinjau X ---
-SITE_URL = 'https://spacerocky.netlify.app'
+# --- domain produksi; dipakai kartu pratinjau X (og:image / twitter:image) ---
+# Kalau nilai ini salah, tautan di X tampil TANPA gambar dan kehilangan sebagian
+# besar daya kliknya — kegagalan senyap yang baru ketahuan setelah diposting.
+# Netlify sering menempelkan sufiks acak kalau nama situsnya sudah dipakai, jadi
+# jangan berasumsi; salin domain yang benar-benar tertera di dasbor.
+#
+# Utamakan variabel lingkungan supaya berkas ini tidak perlu disunting tiap kali
+# (dan supaya Netlify bisa menyetelnya lewat Site settings > Environment):
+#     SITE_URL=https://domain-asli.netlify.app python build-dist.py
+PLACEHOLDER_URL = 'https://spacerocky.netlify.app'
+SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/') or PLACEHOLDER_URL
 
 src = open(SRC, encoding='utf-8').read()
 before = len(src)
@@ -124,14 +133,40 @@ assert m, 'END_IMG_WIN tidak ketemu'
 open(os.path.join(OUT_DIR, 'og.jpg'), 'wb').write(base64.b64decode(m.group(1)))
 
 # ---------------------------------------------------------------- 6. header Netlify
+# Netlify mencocokkan PATH PERMINTAAN, bukan berkas yang akhirnya disajikan.
+# Orang yang datang dari X membuka "/", bukan "/index.html" — versi lama aturan
+# ini cuma menyebut /index.html, jadi Cache-Control-nya tidak pernah kena untuk
+# satu pun pengunjung sungguhan, dan perbaikan bisa tertahan di cache tanpa
+# ketahuan (tidak ada analitik yang akan memberi tahu). Kedua path disebut.
 open(os.path.join(OUT_DIR, '_headers'), 'w', encoding='utf-8', newline='').write(
     '/*\n'
     '  X-Content-Type-Options: nosniff\n'
     '  Referrer-Policy: strict-origin-when-cross-origin\n'
+    '\n'
+    '/\n'
+    '  Cache-Control: public, max-age=0, must-revalidate\n'
+    '\n'
     '/index.html\n'
     '  Cache-Control: public, max-age=0, must-revalidate\n'
+    '\n'
+    # Gambar pratinjau boleh di-cache lama: isinya hanya berubah kalau key art
+    # menang berubah, dan X sendiri meng-cache-nya di sisi mereka.
+    '/og.jpg\n'
+    '  Cache-Control: public, max-age=86400\n'
 )
 
 print(f'  dist/index.html  {os.path.getsize(OUT)/1048576:.2f} MB  (sumber {before/1048576:.2f} MB)')
 print(f'  dist/og.jpg      {os.path.getsize(os.path.join(OUT_DIR,"og.jpg"))/1024:.0f} KB')
 print('  dist/_headers    ditulis')
+print(f'  domain           {SITE_URL}')
+
+if SITE_URL == PLACEHOLDER_URL:
+    print()
+    print('  ' + '!' * 66)
+    print('  !!  DOMAIN MASIH TEBAKAN — kartu pratinjau X akan rusak kalau salah.')
+    print('  !!  Tautan tanpa gambar kehilangan sebagian besar daya kliknya.')
+    print('  !!')
+    print('  !!  Sebelum kampanye, bangun ulang dengan domain sungguhan:')
+    print('  !!      SITE_URL=https://domain-asli.netlify.app python build-dist.py')
+    print('  !!  atau setel SITE_URL di Netlify > Site settings > Environment.')
+    print('  ' + '!' * 66)

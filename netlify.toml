@@ -1,0 +1,26 @@
+# Netlify membangun dist/ dari docs/blackhole-mockup.html lewat build-dist.py.
+#
+# Tanpa berkas ini, deploy dari Git menerbitkan repo APA ADANYA — dan karena
+# dist/ sengaja tidak dilacak git (artefak build, 1,8 MB yang lahir ulang tiap
+# kali sumbernya berubah), hasilnya situs kosong. Itu kegagalan senyap: build
+# "berhasil", situsnya saja yang tidak ada isinya.
+#
+# build-dist.py hanya memakai pustaka bawaan Python (re, os, base64, shutil),
+# jadi tidak ada requirements.txt dan tidak ada langkah instalasi.
+
+[build]
+  command = "python3 build-dist.py"
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.11"
+  # SITE_URL sengaja TIDAK disetel di sini. Setel lewat
+  # Site settings > Environment variables supaya domain aslinya ikut terpakai
+  # tanpa perlu menyunting repo. Kalau dibiarkan kosong, build-dist.py memakai
+  # domain tebakan dan mencetak peringatan besar di log build — cari itu kalau
+  # kartu pratinjau X tampil tanpa gambar.
+
+# Header sesungguhnya ditulis build-dist.py ke dist/_headers (termasuk aturan
+# cache untuk "/" — bukan cuma "/index.html", karena orang dari X membuka "/").
+# Sengaja di sana, bukan di sini: satu sumber kebenaran, dan ia ikut terbawa
+# kalau dist/ pernah di-deploy manual lewat seret-lepas.
