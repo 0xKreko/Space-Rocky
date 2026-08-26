@@ -26,7 +26,14 @@ OUT = os.path.join(OUT_DIR, 'index.html')
 # (dan supaya Netlify bisa menyetelnya lewat Site settings > Environment):
 #     SITE_URL=https://domain-asli.netlify.app python build-dist.py
 PLACEHOLDER_URL = 'https://spacerocky.netlify.app'
-SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/') or PLACEHOLDER_URL
+_ENV_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
+SITE_URL = _ENV_URL or PLACEHOLDER_URL
+# Peringatan dipicu oleh "tidak ada yang menyetel", BUKAN oleh nilainya kebetulan
+# sama dengan placeholder. Domain aslinya ternyata memang spacerocky.netlify.app
+# (dikonfirmasi live 26 Agustus, HTTP 200 di / dan /og.jpg), jadi membandingkan
+# nilai akan memekik selamanya pada build yang justru sudah benar — dan
+# peringatan yang selalu menyala adalah peringatan yang berhenti dibaca.
+SITE_URL_SET = bool(_ENV_URL)
 
 src = open(SRC, encoding='utf-8').read()
 before = len(src)
@@ -160,7 +167,7 @@ print(f'  dist/og.jpg      {os.path.getsize(os.path.join(OUT_DIR,"og.jpg"))/1024
 print('  dist/_headers    ditulis')
 print(f'  domain           {SITE_URL}')
 
-if SITE_URL == PLACEHOLDER_URL:
+if not SITE_URL_SET:
     print()
     print('  ' + '!' * 66)
     print('  !!  DOMAIN MASIH TEBAKAN — kartu pratinjau X akan rusak kalau salah.')
