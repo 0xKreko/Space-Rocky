@@ -302,7 +302,18 @@ Sisa tersangka yang belum bisa saya uji: **iframe artifact** — event papan ket
 - **Verifikasi, jangan berasumsi.** Setiap klaim "sudah jalan" harus punya angka atau keluaran nyata di belakangnya. Pakai hook `__*` untuk uji deterministik.
 - **Laporkan kegagalan apa adanya.** Kalau ada yang tidak bisa diuji, katakan bagian mana dan kenapa.
 - **Jangan diam-diam menambah fitur.** Usulkan, jangan langsung pasang.
-- Publikasikan artifact setiap selesai perubahan supaya Kreko bisa langsung menguji: URL tetap `https://claude.ai/code/artifact/23a6fa3c-2452-4a9c-a3e0-c86bea65dca5` selama republish dari path berkas yang sama.
+- Publikasikan artifact setiap selesai perubahan supaya Kreko bisa langsung menguji.
+
+**Artifact milik proyek ini — catat di sini, jangan andalkan transkrip sesi.**
+Sesi bisa dihapus; berkas ini tidak. Untuk memperbarui salah satunya dari sesi
+mana pun, kirim URL-nya sebagai parameter `url` saat publish.
+
+| Artifact | URL | Sumber |
+|---|---|---|
+| SpaceRocky — Pixel Prototype | `https://claude.ai/code/artifact/23a6fa3c-2452-4a9c-a3e0-c86bea65dca5` | `docs/blackhole-mockup.html` |
+| Ignition Sequence (dashboard prompt video intro) | `https://claude.ai/code/artifact/62eb3e48-81f4-4e3d-b290-6a5c418c5769` | `docs/intro-dashboard.html` |
+
+Kalau URL-nya hilang juga, keduanya bisa ditemukan lewat daftar artifact milik akun.
 - **Kreko kadang menjalankan lebih dari satu sesi Claude Code sekaligus** di working folder yang sama (terbukti 16 Agustus: sesi lain membangun fitur shell layar penuh + kunci rotasi iOS di `docs/blackhole-mockup.html` secara bersamaan). Konsekuensinya:
   - **Publish artifact bisa gagal dengan pesan konflik** ("another session published a newer version"). Itu bukan error — jangan `force:true` secara refleks. WebFetch URL artifact-nya dulu, baca apa yang berubah, gabungkan, baru publish ulang.
   - **Edit ke `blackhole-mockup.html` dengan cara *cari-ganti* string spesifik (regex/replace), bukan menimpa seluruh berkas.** Itu yang menyelamatkan sesi ini — perubahan sesi lain otomatis ikut terbawa karena tidak pernah ditimpa penuh. Menulis ulang seluruh berkas dari memori/draft akan **menghapus pekerjaan sesi lain tanpa disadari**.
@@ -359,6 +370,10 @@ Sesi sebelumnya berhenti tepat setelah §5–§8 di atas ditulis (musik `bgm_005
 **Belum dikerjakan / masih terbuka:**
 - Teks flavor layar kalah (`THE RIFT KEEPS WHAT IT TAKES`) masih pilihan Claude, belum dikonfirmasi Kreko — lihat §5.
 - Intro Guide teks/ikon (§7 no. 3) masih belum dikerjakan — video intro Grok ini pelengkap, bukan pengganti.
+
+**`Game Over Banner/` — aset baru dari Kreko, BELUM ditinjau siapa pun (26 Agustus 2026).** Muncul di root sebagai folder tak terlacak: `banner game over.gif`, `banner game  over polos.gif` (varian polos, perhatikan spasi ganda pada namanya), dan `font.png`. Total 1,7 MB. **Tidak dirujuk kode maupun dokumen mana pun.**
+
+Kemungkinan besar ini aset untuk fitur klaim banner di §7 no. 9 yang selama ini tercatat "menyusul dari Kreko" — versi polos + font terpisah persis pola yang dibutuhkan untuk menaruh nama/skor dinamis di atasnya. **Belum dikonfirmasi ke Kreko.** Jangan diintegrasikan sebelum jelas peruntukannya.
 
 **`boss.rar`/`middle.rar`/`small.rar` — sudah ditinjau (16 Agustus 2026), isinya dicek lewat parsing header RAR + CRC32** (tidak perlu unrar/7z yang memang tidak ada di mesin ini — hanya nama berkas & checksum dari header archive, bukan ekstraksi isi):
 
