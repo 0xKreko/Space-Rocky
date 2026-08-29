@@ -64,6 +64,8 @@ Prototipe **jalan penuh dan terverifikasi**: bisa menang dan kalah, 35 sprite, m
 | Volume | BGM **0,20** · chiptune cadangan 0,26 — diturunkan dari 0,42/0,55 karena menutupi SFX |
 | **Peluru boss** | damage **3 segmen** (4× kena = mati) · r7 · 118 px/dtk · telegraf 0,55 dtk · jeda 1,5–2,6 dtk |
 | Menang | 12 kill **lalu bunuh boss** · bonus lambung 50/segmen |
+| **Batas waktu** | **100 dtk**, boss menambah **+30** · bar menipis di tepi atas + angka detik · merah di bawah 15 dtk |
+| **Tenggang rift** | 15 dtk pertama tarikan 0,55× naik linier ke 1,0 → bertahan **1,66 dtk** vs 1,28 dtk penuh (+30%) |
 | Drop kapsul | 18% + jarak min 3 kill + jaminan 6 kill → **2,75 kapsul/ronde** terukur |
 | Isi kapsul | **hanya Shotgun & Missile** — Turret tidak pernah jatuh (senjata dasar) |
 
@@ -382,6 +384,24 @@ Kemungkinan besar ini aset untuk fitur klaim banner di §7 no. 9 yang selama ini
 | `boss.rar` | `boss.gif` (315.180 B) + `boss no bg.gif` (varian, 1,54 MB) | `boss.gif` **CRC32 identik** dengan `docs/Assets/enemies/boss.gif` yang sudah terpasang. Arsip mentah dari aset yang sudah jadi — tidak ada tindakan diperlukan. |
 | `small.rar` | `small white bg.gif` (137.384 B) + `small no bg.gif` (varian, 357 KB) | `small white bg.gif` **CRC32 identik** dengan `docs/Assets/enemies/small.gif` yang sudah terpasang. Sama — arsip mentah, tidak ada tindakan diperlukan. |
 | `middle.rar` | `rev mid no bg.gif` (609 KB) + `rev mid white bg.gif` (96,8 KB) | **Awalan "rev" = revisi.** CRC32 **tidak cocok** dengan `medium.gif` yang sekarang dipakai — ini sprite musuh sedang **yang berbeda**, kemungkinan desain baru yang belum pernah diintegrasikan. Ditanyakan ke Kreko (16 Agustus): jawaban "tidak ada preferensi" — **belum diputuskan, belum diswap**. Perlu tool ekstraksi RAR (belum ada di mesin ini, sama seperti kendala `Seismic Game.rar` di §4) sebelum bisa dilihat/diintegrasikan. Tetap dibiarkan sebagai arsip tak terpakai sampai ada keputusan.
+
+---
+
+## 10b · Tahap 0 premortem — SELESAI (26 Agustus 2026)
+
+Lima perbaikan dari `docs/05-PREMORTEM.md` §D. Semuanya terverifikasi lewat hook `__*`; kegagalan yang muncul di sweep terakhir ternyata artefak alat uji (kanvas 0×0 karena pane browser tersembunyi meruntuhkan seluruh koordinat sentuh ke satu titik), bukan bug — WASD dan spasi terbukti jalan lewat jalur yang tidak bergantung rect kanvas.
+
+| # | Perbaikan | Bukti |
+|---|---|---|
+| 0.1 | **Batas waktu 100 dtk** + timer terlihat | Ronde selalu berakhir; hitung mundur ditaruh paling awal di `update()` sebelum cabang apa pun |
+| 0.2 | **Tiga ikon kontrol di kartu judul** | `DRAG TO FLY` · `TAP TO SHOOT` · `RIFTS KILL INSTANTLY`; lapisannya `pointer-events:none` supaya sentuhan tetap tembus |
+| 0.3 | **Tenggang rift 15 dtk** | 1,66 dtk vs 1,28 dtk (+30% waktu bertahan dari tepi sumur) |
+| 0.4 | **Skor skala 1 → 3**, memutih & membesar sesaat saat naik | Pip musuh/bar boss digeser y15→26 supaya tidak ditabrak |
+| 0.5 | **Kartu hasil di SEMUA akhir ronde** | Kotak skor + tombol simpan tidak lagi eksklusif kemenangan; `cardKey` memilih aset & teks tweet per hasil |
+
+**Kartu bagikan varian kalah memakai banner POLOS.** Versi berteks dicoba lebih dulu dan tulisan `Game Over` bawaannya menabrak kolom skor. Dua tambalan gagal berturut-turut — menggeser gambar memotong tulisannya di tepi, panel scrim membuatnya memudar di tengah kata. Yang benar adalah yang memang disiapkan Kreko: varian tanpa tulisan, karena kartu menggambar wordmark dan skornya sendiri.
+
+**Anggaran:** halaman 1,91 → **2,00 MB** (+96 KB base64 untuk banner polos 720 px).
 
 ---
 
