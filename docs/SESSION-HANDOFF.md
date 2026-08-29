@@ -440,3 +440,41 @@ Tiga jalur keluar, berurutan dari yang terbaik:
 
 > ⚠️ Di **artifact claude.ai**, unduhan diblokir sandbox — tombol Download tidak berfungsi di sana. Di Netlify berfungsi normal. Untuk menguji jalur simpan, pakai build `dist/`, bukan artifact.
 
+
+---
+
+## 10c · Layar kalah dibangun ulang di sekitar banner (commit `94aa26c`)
+
+**Sebelumnya banner Kreko cuma jadi latar** di balik wash gelap 86% + scrim diagonal + kartu teks kanan. Kreko mengetesnya di HP dan memintanya dibalik: bannernya yang jadi halaman.
+
+Yang berubah di `docs/blackhole-mockup.html`:
+
+| Hal | Sebelum | Sesudah |
+|---|---|---|
+| Gelapnya | wash penuh + scrim diagonal | dua pita vertikal di tepi atas-bawah saja; pita tengah bening |
+| Judul | `Ship Lost` (DOM) disembunyikan, tulisan menyatu di gambar | wordmark `GO_WORD` dari `Game Over Banner/font.png` |
+| Baris lore | `THE RIFT KEEPS WHAT IT TAKES` | dihapus dari jalur kalah |
+| Rincian ronde | `Hull breached. 3 hostiles left…` | disembunyikan (`oSub.hidden`) |
+| Tata letak | kartu kanan, rata kanan | kolom penuh, rata tengah, `space-between` |
+| Teks tweet | `The rift kept me.` | `Game over at N points in SpaceRocky. Beat that.` |
+
+**Aset.** `END_IMG_LOSE` dan `END_VID_LOSE` diganti varian **polos** (tanpa tulisan) dari `banner game  over polos.gif` — 960×542, palet 48 warna, video boomerang 46 frame @12fps CRF 26. Karena `END_IMG_LOSE` sendiri kini polos, `END_IMG_LOSE_PLAIN` (salinan kedua yang dulu khusus kartu bagikan) **dibuang**. Halaman 2,00 → **1,92 MB**.
+
+`GO_WORD` dipotong dari `font.png` di **kisi aslinya 248×41** (nearest, bukan LANCZOS). Diperkecil halus, garis putih 1 px di sekeliling huruf hilang jadi pink rata; nearest mempertahankannya, dan ukurannya cuma 2.304 char base64 vs 9.960 kalau LANCZOS.
+
+**Kunci CSS yang mudah dilanggar lagi:**
+- `.endTop` menyusut ke lebar anaknya kalau tidak diberi `width:100%` — ia item flex yang di-center, jadi persen apa pun di dalamnya mengukur dirinya sendiri, bukan panggung. Wordmark sempat 109 px, bukan 420 px, karena ini.
+- Latar `.over` ada **di bawah** gambar full-bleed, jadi mengubahnya tidak mencerahkan apa pun — hanya melemahkan cadangan saat gambar gagal dimuat. Yang mengatur gelapnya adalah `.overScrim`.
+- `.gap{margin-top:auto}` yang mendorong blok "kamu" ke dasar papan — bukan kebetulan tata letak.
+
+**Terverifikasi:** panggung 760×428 dan 760×352 (landscape HP pendek), wordmark 420 px, tidak ada tumpang tindih skor/tombol, video polos autoplay, Play Again mereset, Save Image tetap membangun kartu (kini tanpa tabrakan tulisan karena bannernya memang polos), layar **menang tidak berubah**, `dist/` punya `oWord` dan nol hook.
+
+## 10d · Usulan papan skor (mockup, belum dibangun)
+
+Artifact: **https://claude.ai/code/artifact/8f5c1652-632c-49bc-beea-7303422bc1eb**
+
+Tiga layar memakai token warna/tipografi game persis: (1) papan setelah ronde, Today/All Time, barismu selalu tampil walau peringkat 812 · (2) `CLAIM YOUR PLACE` — identitas **handle X**, bukan tiga huruf arcade, karena papan berisi @handle adalah distribusinya sendiri · (3) All Time saat pemain masih jauh.
+
+**Rekomendasi: jangan tayang di hari peluncuran.** Papan kosong di jam pertama lebih merugikan daripada tidak ada papan. Kalau tetap mau, kirim **Today saja** — papan harian mulai kosong secara wajar tiap hari.
+
+Konsekuensi teknis yang belum ada di proyek ini: backend (Netlify Functions + satu tabel), **kredensial pertama** (kunci DB — wajib di Netlify Environment, tidak pernah di repo), skor dihitung di klien jadi **bisa dicurangi** (peredam realistis: batas atas, rate limit, simpan durasi ronde), dan handle pemain jadi konten publik yang perlu moderasi. Ukuran bundel tidak terpengaruh (~4 KB, nol aset).
